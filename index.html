@@ -122,7 +122,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <div><label for="catSel">Category</label><select id="catSel"><option value="">All categories</option></select></div>
 <div><label for="citySel">City</label><select id="citySel"><option value="">All cities</option></select></div>
 <button class="btn btn-forest" type="submit">Search</button>
-</form></div>
+</form><div id="recentWrap" hidden style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.8rem"><span class="meta">Recent searches:</span><span id="recentChips" style="display:flex;gap:.5rem;flex-wrap:wrap"></span><button class="chip" id="recentClear" type="button">Clear</button></div></div>
 
 <section id="categories"><div class="shell">
 <div class="sec-head reveal"><p class="eyebrow">Browse</p><h2>Every service, one place</h2><p>Fourteen categories built for Nigerian homes, schools, events and businesses.</p></div>
@@ -487,7 +487,25 @@ function syncUrl(){
   history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:"")+"#services");
 }
 $("#searchForm").addEventListener("submit",syncUrl);
-render();renderActivity();renderTray();
+// Recent searches, saved on this device only (max 6, newest first).
+function renderRecent(){
+  const list=store.get("sc_recent",[]).filter(r=>r&&typeof r.q==="string");
+  $("#recentWrap").hidden=!list.length;
+  $("#recentChips").innerHTML=list.map((r,i)=>`<button class="chip" type="button" data-recent="${i}">${esc(r.label||r.q)}</button>`).join("");
+  document.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>{
+    const r=store.get("sc_recent",[])[+b.dataset.recent];if(!r)return;
+    $("#q").value=r.q||"";$("#catSel").value=CATS.some(c=>c[0]===r.cat)?r.cat:"";$("#citySel").value=CITIES.includes(r.city)?r.city:"";
+    render();syncUrl();document.querySelector("#services").scrollIntoView({behavior:"smooth"})});
+}
+$("#recentClear").onclick=()=>{store.set("sc_recent",[]);renderRecent();toast("Recent searches cleared")};
+$("#searchForm").addEventListener("submit",()=>{
+  const q=$("#q").value.trim().slice(0,80),cat=$("#catSel").value,city=$("#citySel").value;
+  if(!q&&!cat&&!city)return;
+  const label=[q,cat,city].filter(Boolean).join(" · ");
+  const list=[{q,cat,city,label},...store.get("sc_recent",[]).filter(r=>r.label!==label)].slice(0,6);
+  store.set("sc_recent",list);renderRecent();
+});
+render();renderActivity();renderTray();renderRecent();
 </script>
 </body>
 </html>
