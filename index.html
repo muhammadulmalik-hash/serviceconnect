@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServiceConnect — Find trusted local services in Nigeria</title>
+<meta name="description" content="ServiceConnect connects Nigerians with local service providers: plumbers, electricians, tutors, cleaners, caterers, mechanics and more. Search by service and city, compare prices, request a quote on WhatsApp. Providers list free.">
+<meta property="og:title" content="ServiceConnect — Find trusted local services in Nigeria">
+<meta property="og:description" content="Search local providers, compare starting prices, and request a quote in under a minute. Providers list free.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a3527">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a3527'/%3E%3Ccircle cx='24' cy='24' r='8' fill='%23f2a81d'/%3E%3Ccircle cx='42' cy='42' r='8' fill='%23fff7e8'/%3E%3Cpath d='M29 29l8 8' stroke='%23f2a81d' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ServiceConnect","description":"Nigeria's service marketing and discovery marketplace","inLanguage":"en-NG"}</script>
+<style>
+:root{--forest:#0a3527;--forest2:#0e4a36;--amber:#f2a81d;--amber-d:#b97a08;--cream:#fbf7ef;--paper:#fffdf8;--ink:#14231d;--body:#42554c;--muted:#6b7d74;--line:#e7dfd0;--wa:#128c4a;--wa-h:#0e7a3f;--star:#e8a13a;--r:1.25rem;--r2:1.75rem;--sh:0 1px 2px rgb(10 53 39/.05),0 10px 28px -14px rgb(10 53 39/.16);--sh2:0 2px 4px rgb(10 53 39/.06),0 26px 48px -22px rgb(10 53 39/.28);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--body);background:var(--cream);line-height:1.6}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;color:var(--ink);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:0}
+a{color:var(--forest2)}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+.shell{max-width:80rem;margin:auto;padding-inline:1.25rem}@media(min-width:640px){.shell{padding-inline:2rem}}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem 1rem;z-index:99;border-radius:999px}
+header{position:fixed;inset:0 0 auto;z-index:50;transition:.3s var(--ease)}
+header.scrolled{background:rgb(251 247 239/.94);backdrop-filter:blur(12px);box-shadow:var(--sh)}
+.nav{display:flex;align-items:center;gap:1rem;height:76px}
+.logo{display:flex;align-items:center;gap:.6rem;font-family:Sora;font-weight:800;color:#fff;text-decoration:none;font-size:1.15rem}
+header.scrolled .logo{color:var(--ink)}
+.logo .mark{width:40px;height:40px;border-radius:12px;background:var(--forest);display:grid;place-items:center;box-shadow:var(--sh)}
+.logo em{font-style:normal;color:var(--amber)}
+.nav nav{margin-left:auto;display:none;gap:1.6rem}@media(min-width:820px){.nav nav{display:flex}}
+.nav nav a{color:#e9f2ec;text-decoration:none;font-weight:600;font-size:.95rem}header.scrolled .nav nav a{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:.7rem 1.5rem;border-radius:999px;border:1px solid transparent;font-weight:700;font-size:.95rem;text-decoration:none;transition:.25s var(--ease)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(1px)}
+.btn-amber{background:var(--amber);color:#2a1c02;box-shadow:0 16px 36px -16px rgb(242 168 29/.7)}
+.btn-forest{background:var(--forest);color:#fff}.btn-wa{background:var(--wa);color:#fff}.btn-wa:hover{background:var(--wa-h)}
+.btn-ghost{background:rgb(255 255 255/.12);color:#fff;border-color:rgb(255 255 255/.35);backdrop-filter:blur(6px)}
+.btn-line{background:#fff;border-color:var(--line);color:var(--ink)}
+.hero{background:radial-gradient(900px 500px at 85% -10%,rgb(242 168 29/.28),transparent 60%),linear-gradient(115deg,#07271c 0%,var(--forest) 55%,var(--forest2) 100%);color:#e9f2ec;padding:9.5rem 0 7rem;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--cream))}
+.eyebrow{display:flex;align-items:center;gap:.7rem;text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;font-weight:800;color:var(--amber)}
+.eyebrow:before{content:"";width:32px;height:2px;background:var(--amber)}
+.hero h1{color:#fff;font-size:clamp(2.4rem,6vw,4.3rem);font-weight:800;max-width:14ch;margin:.9rem 0}
+.hero h1 span{color:var(--amber)}
+.hero p.lede{max-width:36rem;font-size:1.08rem;color:#cfe0d6}
+.searchbar{position:relative;z-index:2;background:var(--paper);border-radius:var(--r2);box-shadow:var(--sh2);padding:1rem;margin-top:-4.2rem;display:grid;gap:.7rem}
+@media(min-width:820px){.searchbar{grid-template-columns:2fr 1.2fr 1fr auto;align-items:end}}
+label{font-size:.8rem;font-weight:700;color:var(--ink);display:block;margin-bottom:.3rem}
+input,select,textarea{width:100%;min-height:48px;padding:.65rem .9rem;border:1px solid var(--line);border-radius:.8rem;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+section{padding:4.5rem 0}@media(min-width:820px){section{padding:6rem 0}}
+.sec-head{max-width:42rem;margin-bottom:2.2rem}.sec-head h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:.7rem 0}
+.sec-head .eyebrow{color:var(--amber-d)}
+.grid{display:grid;gap:1rem}.cats{grid-template-columns:repeat(2,1fr)}@media(min-width:720px){.cats{grid-template-columns:repeat(4,1fr)}}@media(min-width:1080px){.cats{grid-template-columns:repeat(7,1fr)}}
+.cat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem;text-align:left;transition:.25s var(--ease);color:var(--body)}
+.cat:hover{transform:translateY(-4px);box-shadow:var(--sh);border-color:var(--amber)}
+.cat .ic{width:48px;height:48px;border-radius:14px;background:#fdf0d7;display:grid;place-items:center;font-size:1.4rem;margin-bottom:.7rem}
+.cat b{color:var(--ink);display:block;font-size:.95rem}.cat small{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.4rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.5rem 1.05rem;font-weight:600;color:var(--ink);min-height:44px}
+.chip[aria-pressed=true]{background:var(--forest);color:#fff;border-color:var(--forest)}
+.filters select{width:auto}
+.cards{grid-template-columns:1fr}@media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}@media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem;box-shadow:var(--sh);display:flex;flex-direction:column;gap:.55rem;transition:.25s var(--ease)}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.card h3{font-size:1.12rem}.meta{font-size:.88rem;color:var(--muted)}
+.badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:.22rem .6rem;border-radius:999px;background:#fdf0d7;color:var(--amber-d)}
+.badge.ex{background:#eef3f0;color:var(--muted)}.badge.feat{background:var(--forest);color:#ffd98a}
+.price{font-family:Sora;font-weight:800;color:var(--ink);font-size:1.15rem}.price small{font-family:Inter;font-weight:500;color:var(--muted);font-size:.8rem}
+.stars{color:var(--star);letter-spacing:.1em}
+.card .row{display:flex;gap:.6rem;margin-top:auto;padding-top:.6rem}.card .row .btn{flex:1;justify-content:center;padding-inline:.6rem}
+.fav{background:#fff;border:1px solid var(--line);border-radius:999px;width:48px;min-height:48px;font-size:1.1rem;color:var(--muted)}
+.fav[aria-pressed=true]{color:#c0392b;border-color:#e8b4ae}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:2.5rem;text-align:center}
+.band{background:var(--forest);color:#d9e8de;border-radius:var(--r2);padding:clamp(1.8rem,5vw,3.5rem);display:grid;gap:1.6rem}
+@media(min-width:900px){.band{grid-template-columns:1.3fr 1fr;align-items:center}}
+.band h2{color:#fff;font-size:clamp(1.7rem,3.6vw,2.4rem)}
+.steps{grid-template-columns:1fr}@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.6rem}
+.step .n{font-family:Sora;font-weight:800;font-size:2rem;color:var(--amber)}
+.plans{grid-template-columns:1fr}@media(min-width:900px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:1.8rem;box-shadow:var(--sh)}
+.plan.hot{background:var(--forest);color:#d9e8de}.plan.hot h3,.plan.hot .price{color:#fff}
+.plan ul{padding-left:1.1rem}.plan li{margin:.35rem 0}
+dialog{border:0;border-radius:var(--r2);padding:0;max-width:min(560px,92vw);width:100%;box-shadow:var(--sh2)}
+dialog::backdrop{background:rgb(7 39 28/.55);backdrop-filter:blur(3px)}
+.dlg{padding:1.8rem;display:grid;gap:.9rem}.dlg .x{justify-self:end;background:#f3eee2;border:0;width:44px;height:44px;border-radius:999px;font-size:1.1rem}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,200%);background:var(--forest);color:#fff;padding:.9rem 1.4rem;border-radius:999px;box-shadow:var(--sh2);z-index:80;transition:.35s var(--ease);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#fff}footer a{color:#ffd98a}
+.reveal{opacity:0;transform:translateY(24px);transition:.7s var(--ease)}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#services">Skip to services</a>
+<header id="hdr"><div class="shell nav">
+<a class="logo" href="#top" aria-label="ServiceConnect home"><span class="mark"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="#f2a81d"/><circle cx="42" cy="42" r="9" fill="#fff7e8"/><path d="M30 30l6 6" stroke="#f2a81d" stroke-width="7" stroke-linecap="round"/></svg></span>Service<em>Connect</em></a>
+<nav aria-label="Main"><a href="#categories">Categories</a><a href="#services">Find a service</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></nav>
+<a class="btn btn-amber" href="#list" style="margin-left:auto">List your service — free</a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="shell">
+<p class="eyebrow">Nigeria's service marketplace</p>
+<h1>Find a trusted hand, <span>near you.</span></h1>
+<p class="lede">Plumbers, electricians, tutors, cleaners, caterers, mechanics and more — search by service and city, compare starting prices, and request a quote on WhatsApp in under a minute.</p>
+<p style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.6rem"><a class="btn btn-amber" href="#services">Find a service</a><a class="btn btn-ghost" href="#list">Become a provider</a></p>
+</div></div>
+
+<div class="shell"><form class="searchbar" id="searchForm" role="search">
+<div><label for="q">What do you need?</label><input id="q" type="search" placeholder="e.g. plumber, JAMB tutor, makeup…" autocomplete="off"></div>
+<div><label for="catSel">Category</label><select id="catSel"><option value="">All categories</option></select></div>
+<div><label for="citySel">City</label><select id="citySel"><option value="">All cities</option></select></div>
+<button class="btn btn-forest" type="submit">Search</button>
+</form></div>
+
+<section id="categories"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">Browse</p><h2>Every service, one place</h2><p>Fourteen categories built for Nigerian homes, schools, events and businesses.</p></div>
+<div class="grid cats" id="catGrid"></div>
+</div></section>
+
+<section id="services" style="padding-top:1rem"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">Providers</p><h2 id="svcTitle">Services near you</h2><p id="svcNote">Example listings are clearly marked while real providers join. List yours free below — it appears here instantly on this device and customers can reach you on WhatsApp.</p></div>
+<div class="filters" role="group" aria-label="Filters">
+<button class="chip" id="favChip" aria-pressed="false">♥ Favourites</button>
+<button class="chip" id="availChip" aria-pressed="false">Available now</button>
+<label style="margin:0">Sort <select id="sortSel"><option value="feat">Featured first</option><option value="price">Lowest price</option><option value="rating">Highest rated</option><option value="jobs">Most jobs</option></select></label>
+<span class="meta" id="count"></span>
+</div>
+<div class="grid cards" id="cards"></div>
+<div class="empty" id="empty" hidden><h3>No providers match yet</h3><p>Try another city or category — or be the first to list this service.</p><a class="btn btn-amber" href="#list">List your service free</a></div>
+</div></section>
+
+<section id="how" style="padding-top:1rem"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">How it works</p><h2>From search to sorted, in three steps</h2></div>
+<div class="grid steps">
+<div class="step reveal"><div class="n">1</div><h3>Search &amp; compare</h3><p>Filter by category, city, price and rating. Every listing shows a starting price — no guesswork.</p></div>
+<div class="step reveal"><div class="n">2</div><h3>Request a quote</h3><p>Send your job details and get a private tracking code. Providers reply on WhatsApp with their price.</p></div>
+<div class="step reveal"><div class="n">3</div><h3>Agree &amp; get it done</h3><p>Confirm scope and price before work starts. Pay the provider directly — never pay anyone who asks you to bypass agreed terms.</p></div>
+</div></div></section>
+
+<section style="padding-top:1rem"><div class="shell"><div class="band reveal">
+<div><p class="eyebrow">For providers</p><h2>Your next customer is already searching.</h2><p>List free in two minutes. Add your WhatsApp number, starting price and city — customers contact you directly. Featured and Sponsored placements are always labelled.</p></div>
+<div><a class="btn btn-amber" href="#list">Advertise your service</a><p class="meta" style="color:#b9cec1;margin-top:1rem">Free plan forever · Paid plans coming soon with secure Paystack checkout</p></div>
+</div></div></section>
+
+<section id="list" style="padding-top:1rem"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">Become a provider</p><h2>List your service — free</h2><p>Your listing is saved on this device right away and shown in search above. Keep your private code safe: it identifies your listing.</p></div>
+<form id="listForm" class="card" style="max-width:44rem">
+<div><label for="biz">Business / your name *</label><input id="biz" required maxlength="80" placeholder="e.g. Ade Plumbing Services"></div>
+<div style="display:grid;gap:.9rem;grid-template-columns:1fr 1fr">
+<div><label for="lcat">Category *</label><select id="lcat" required></select></div>
+<div><label for="lcity">City *</label><select id="lcity" required></select></div></div>
+<div><label for="lsub">Service you offer *</label><input id="lsub" required maxlength="90" placeholder="e.g. Pipe repair &amp; water tank installation"></div>
+<div style="display:grid;gap:.9rem;grid-template-columns:1fr 1fr">
+<div><label for="lprice">Starting price (₦) *</label><input id="lprice" required type="number" min="0" step="100" placeholder="5000"></div>
+<div><label for="lwa">WhatsApp number *</label><input id="lwa" required inputmode="tel" placeholder="0803 000 0000"></div></div>
+<div><label for="ldesc">About your service</label><textarea id="ldesc" maxlength="400" placeholder="Experience, areas you cover, what is included…"></textarea></div>
+<button class="btn btn-forest" type="submit" style="justify-content:center">Publish my free listing</button>
+<p class="meta" id="listOut" role="status"></p>
+</form></div></section>
+
+<section id="pricing" style="padding-top:1rem"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">Pricing</p><h2>Start free. Grow when ready.</h2><p>Paid plans launch with secure Paystack checkout — until then, every listing is free and no payment is taken on this site.</p></div>
+<div class="grid plans">
+<div class="plan reveal"><h3>Free</h3><p class="price">₦0 <small>forever</small></p><ul><li>1 service listing</li><li>WhatsApp enquiries</li><li>Customer reviews</li></ul><a class="btn btn-line" href="#list">List free</a></div>
+<div class="plan hot reveal"><span class="badge">Most popular</span><h3 style="margin-top:.6rem">Professional</h3><p class="price">₦4,999 <small>/month · coming soon</small></p><ul><li>Up to 5 listings</li><li>Featured placement</li><li>Enquiry analytics</li></ul><a class="btn btn-amber" href="#list">Start free today</a></div>
+<div class="plan reveal"><h3>Business Plus</h3><p class="price">₦12,999 <small>/month · coming soon</small></p><ul><li>Unlimited listings</li><li>Sponsored campaigns</li><li>Priority support</li></ul><a class="btn btn-line" href="#list">Start free today</a></div>
+</div></div></section>
+</main>
+
+<footer><div class="shell">
+<h3>ServiceConnect</h3>
+<p>Nigeria's service marketing and discovery marketplace. Example listings carry no phone numbers and no verified badges. Paid placements are always labelled Sponsored or Featured.</p>
+<p><a href="#services">Find a service</a> · <a href="#list">Become a provider</a> · <a href="#pricing">Pricing</a></p>
+<p class="meta" style="color:#8fae9c">© 2026 ServiceConnect. Built in Nigeria.</p>
+</div></footer>
+
+<dialog id="quoteDlg" aria-labelledby="qTitle"><form class="dlg" id="quoteForm" method="dialog">
+<button class="x" type="button" id="qClose" aria-label="Close">✕</button>
+<h3 id="qTitle">Request a quote</h3><p class="meta" id="qWho"></p>
+<div><label for="qName">Your name *</label><input id="qName" required maxlength="60"></div>
+<div><label for="qPhone">Your phone / WhatsApp *</label><input id="qPhone" required inputmode="tel" placeholder="0803 000 0000"></div>
+<div><label for="qMsg">Describe the job *</label><textarea id="qMsg" required maxlength="500" placeholder="What do you need, where, and when?"></textarea></div>
+<button class="btn btn-wa" type="submit" style="justify-content:center">Send quote request</button>
+<p class="meta" id="qOut" role="status"></p>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CATS=[["Home & Repairs","🔧"],["Cleaning","🧹"],["Education & Tutoring","🎓"],["Tech & Digital","💻"],["Beauty & Fashion","💇"],["Events & Catering","🎉"],["Transport & Delivery","🚚"],["Health & Wellness","🩺"],["Business & Professional","💼"],["Auto Services","🚗"],["Construction & Property","🏗️"],["Agriculture","🌾"],["Media & Creative","📸"],["Other Services","✨"]];
+const CITIES=["Lagos","Abuja (FCT)","Ibadan","Kano","Port Harcourt","Benin City","Enugu","Kaduna","Jos","Ilorin","Abeokuta","Onitsha","Warri","Calabar","Uyo","Other"];
+const EXAMPLES=[
+["Tech Genius","Education & Tutoring","Lagos","JAMB practice & CBT training",1500,4.9,320,"JAMB past-question practice and CBT centre support for students and schools.",1],
+["SwiftFix Plumbing","Home & Repairs","Lagos","Plumbing & water tanks",8000,4.8,214,"Pipe repair, tank installation and borehole pump fixes, same-day in most areas.",1],
+["BrightSpark Electrical","Home & Repairs","Abuja (FCT)","Electrician & inverter setup",10000,4.7,186,"Wiring, inverter and generator changeover done neatly and safely.",0],
+["SparkleHome Cleaning","Cleaning","Ibadan","Deep & post-construction cleaning",25000,4.9,142,"Full deep cleans for homes and offices, equipment provided.",0],
+["Aunty Bisi Catering","Events & Catering","Lagos","Catering & small chops",150000,4.8,98,"Weddings and parties from 50 guests. Tasting available before booking.",0],
+["CodeCraft Studio","Tech & Digital","Abuja (FCT)","Web design for schools & SMEs",120000,4.9,67,"Fast, mobile-first websites with WhatsApp enquiry built in.",0],
+["GlowByTola","Beauty & Fashion","Port Harcourt","Makeup artistry",20000,4.7,231,"Bridal and occasion makeup, home service available.",0],
+["CityMove Logistics","Transport & Delivery","Lagos","Moving & dispatch",30000,4.6,154,"House moves and same-day dispatch across the mainland and island.",0],
+["AutoCare Garage","Auto Services","Kano","Mechanic & car AC",15000,4.5,203,"Diagnostics first, quote before work. All Japanese brands.",0],
+["HomeTutor NG","Education & Tutoring","Enugu","WAEC / NECO home lessons",3000,4.8,176,"Per-hour home tutoring for secondary students, progress reports monthly.",0],
+["FitWithFemi","Health & Wellness","Lagos","Personal fitness training",5000,4.9,88,"Home and outdoor sessions, beginner-friendly plans.",0],
+["PrintHub Branding","Business & Professional","Ibadan","Printing & branding",2000,4.6,119,"Banners, flyers and branded souvenirs, 48-hour turnaround.",0]
+].map((a,i)=>({id:"ex"+i,biz:a[0],cat:a[1],city:a[2],sub:a[3],price:a[4],rating:a[5],jobs:a[6],desc:a[7],feat:!!a[8],example:true,available:true,wa:""}));
+const $=s=>document.querySelector(s), money=n=>"₦"+Number(n).toLocaleString("en-NG");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mine=store.get("sc_listings",[]), favs=new Set(store.get("sc_favs",[])), quoteTarget=null;
+for(const [name,icon] of CATS){
+  $("#catSel").insertAdjacentHTML("beforeend",`<option>${name}</option>`);
+  $("#lcat").insertAdjacentHTML("beforeend",`<option>${name}</option>`);
+  const b=document.createElement("button");b.className="cat";b.type="button";
+  b.innerHTML=`<span class="ic" aria-hidden="true">${icon}</span><b>${name}</b><small>Tap to browse</small>`;
+  b.onclick=()=>{$("#catSel").value=name;render();document.querySelector("#services").scrollIntoView({behavior:"smooth"})};
+  $("#catGrid").append(b);
+}
+for(const c of CITIES){$("#citySel").insertAdjacentHTML("beforeend",`<option>${c}</option>`);$("#lcity").insertAdjacentHTML("beforeend",`<option>${c}</option>`)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),4200)}
+function render(){
+  const q=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value;
+  let list=[...mine,...EXAMPLES].filter(p=>
+    (!cat||p.cat===cat)&&(!city||p.city===city)&&
+    (!q||(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+p.desc).toLowerCase().includes(q))&&
+    (!$("#favChip").getAttribute("aria-pressed").includes("true")||favs.has(p.id))&&
+    (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available));
+  list.sort((a,b)=>sort==="price"?a.price-b.price:sort==="rating"?b.rating-a.rating:sort==="jobs"?b.jobs-a.jobs:(b.feat-a.feat)||(b.rating-a.rating));
+  $("#count").textContent=list.length+" provider"+(list.length===1?"":"s")+" found";
+  $("#empty").hidden=list.length>0;
+  $("#cards").innerHTML=list.map(p=>`<article class="card">
+    <div>${p.feat?'<span class="badge feat">Featured</span> ':''}${p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>'}</div>
+    <h3>${esc(p.biz)}</h3>
+    <p class="meta">${esc(p.sub)} · ${esc(p.city)}</p>
+    <p class="meta"><span class="stars" aria-hidden="true">★★★★★</span> ${p.rating?p.rating.toFixed(1):"New"}${p.jobs?` · ${p.jobs} jobs done`:""}</p>
+    <p>${esc(p.desc||"")}</p>
+    <p class="price">${money(p.price)} <small>starting price</small></p>
+    <div class="row"><button class="btn btn-wa" data-quote="${p.id}">Request a quote</button>
+    <button class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.biz)} to favourites">♥</button></div>
+  </article>`).join("");
+  document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set("sc_favs",[...favs]);render()});
+  document.querySelectorAll("[data-quote]").forEach(b=>b.onclick=()=>openQuote(b.dataset.quote));
+}
+function openQuote(id){
+  quoteTarget=[...mine,...EXAMPLES].find(p=>p.id===id);if(!quoteTarget)return;
+  $("#qWho").textContent=quoteTarget.biz+" · "+quoteTarget.sub+" · "+quoteTarget.city+" · from "+money(quoteTarget.price);
+  $("#qOut").textContent=quoteTarget.example?"This is an example listing, so your request is saved on this device with a tracking code instead of being sent.":"";
+  $("#quoteDlg").showModal();
+}
+$("#qClose").onclick=()=>$("#quoteDlg").close();
+$("#quoteForm").addEventListener("submit",e=>{
+  e.preventDefault();const p=quoteTarget;if(!p)return;
+  const code="SC-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const req={code,provider:p.biz,name:$("#qName").value.trim(),phone:$("#qPhone").value.trim(),msg:$("#qMsg").value.trim(),at:new Date().toISOString(),status:"Requested"};
+  const all=store.get("sc_requests",[]);all.push(req);store.set("sc_requests",all);
+  if(p.wa){const num=p.wa.replace(/\D/g,"").replace(/^0/,"234");
+    const text=encodeURIComponent(`Hello ${p.biz}, I found you on ServiceConnect. ${req.msg} — ${req.name} (quote code ${code})`);
+    $("#qOut").innerHTML=`Saved with code <b>${code}</b>. <a href="https://wa.me/${num}?text=${text}" target="_blank" rel="noopener">Continue on WhatsApp →</a>`;
+  }else{$("#qOut").innerHTML=`Request saved on this device. Your tracking code is <b>${code}</b> — keep it safe.`}
+  toast("Quote request saved · "+code);
+});
+$("#listForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const code=Math.random().toString(36).slice(2,8).toUpperCase();
+  const p={id:"me"+Date.now(),biz:$("#biz").value.trim(),cat:$("#lcat").value,city:$("#lcity").value,sub:$("#lsub").value.trim(),
+    price:+$("#lprice").value,wa:$("#lwa").value.trim(),desc:$("#ldesc").value.trim(),rating:0,jobs:0,feat:false,example:false,available:true,code};
+  mine.unshift(p);store.set("sc_listings",mine);
+  $("#listOut").innerHTML=`🎉 <b>${esc(p.biz)}</b> is now listed above. Your private listing code is <b>${code}</b> — screenshot it. Customers can request quotes and reach your WhatsApp.`;
+  e.target.reset();$("#catSel").value="";$("#citySel").value="";$("#q").value="";render();
+  document.querySelector("#services").scrollIntoView({behavior:"smooth"});toast("Your free listing is live in search");
+});
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();render();document.querySelector("#services").scrollIntoView({behavior:"smooth"})});
+["q","catSel","citySel","sortSel"].forEach(id=>$("#"+id).addEventListener("input",render));
+for(const id of["favChip","availChip"]) $("#"+id).onclick=e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");render()};
+addEventListener("scroll",()=>$("#hdr").classList.toggle("scrolled",scrollY>24),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add("in")),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+render();
+</script>
+</body>
+</html>
