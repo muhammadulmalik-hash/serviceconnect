@@ -257,48 +257,9 @@ function renderActivity(){
   $("#myQuotes").innerHTML=reqs.slice().reverse().map(r=>`<article class="card"><div><span class="badge">${esc(r.status||"Requested")}</span></div><h3>${esc(r.provider)}</h3><p class="meta">Code <b>${esc(r.code)}</b> · ${new Date(r.at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})}</p><p>${esc(r.msg)}</p><div class="row"><button class="btn btn-line" data-delquote="${esc(r.code)}">Remove</button></div></article>`).join("");
   document.querySelectorAll("[data-delquote]").forEach(b=>b.onclick=()=>{store.set("sc_requests",store.get("sc_requests",[]).filter(r=>r.code!==b.dataset.delquote));renderActivity();toast("Quote request removed from this device")});
   $("#noListings").hidden=mine.length>0;
-  $("#myListings").innerHTML=mine.map(p=>`<article class="card"><div><span class="badge">${p.available===false?"Busy":"Available"}</span></div><h3><button class="linklike" data-profile="${p.id}" type="button">${esc(p.biz)}</button></h3><p class="meta">${esc(p.sub)} · ${esc(p.city)} · from ${money(p.price)}</p><p class="meta">Listing code <b>${esc(p.code||"—")}</b></p><div class="row"><button class="btn btn-line" data-toggle="${p.id}">${p.available===false?"Mark available":"Mark busy"}</button><button class="btn btn-line" data-dellisting="${p.id}">Remove</button></div></article>`).join("");
+  $("#myListings").innerHTML=mine.map(p=>`<article class="card"><div><span class="badge">${p.available===false?"Busy":"Available"}</span></div><h3>${esc(p.biz)}</h3><p class="meta">${esc(p.sub)} · ${esc(p.city)} · from ${money(p.price)}</p><p class="meta">Listing code <b>${esc(p.code||"—")}</b></p><div class="row"><button class="btn btn-line" data-toggle="${p.id}">${p.available===false?"Mark available":"Mark busy"}</button><button class="btn btn-line" data-dellisting="${p.id}">Remove</button></div></article>`).join("");
   document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const p=mine.find(x=>x.id===b.dataset.toggle);if(p){p.available=p.available===false;store.set("sc_listings",mine);render();renderActivity()}});
-  document.querySelectorAll("[data-dellisting]").forEach(b=>b.onclick=()=>{mine=mine.filter(x=>x.id!==b.dataset.dellisting);store.set("sc_listings",mine);let profileTarget=null;
-function openProfile(id){
-  const p=[...mine,...EXAMPLES].find(x=>x.id===id);if(!p)return;profileTarget=p;
-  $("#pBadges").innerHTML=(p.feat?'<span class="badge feat">Featured</span> ':'')+(p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>');
-  $("#pTitle").textContent=p.biz;
-  $("#pMeta").textContent=p.sub+" · "+p.cat+" · "+p.city+" · "+(p.available===false?"Currently busy":"Available for enquiries");
-  $("#pDesc").textContent=p.desc||"No description yet — ask the provider for details in your quote request.";
-  $("#pPrice").innerHTML=money(p.price)+' <small>starting price — final quote agreed with provider</small>';
-  $("#pTrust").textContent=p.example?"Example listing: no phone number, no reviews, no verified badge. Real providers show their reviews here.":(p.rating?"Rated "+p.rating.toFixed(1)+" from completed jobs.":"New provider — no reviews yet. Agree scope and price before work starts, and pay only on agreed terms.");
-  $("#pOut").textContent="";$("#profDlg").showModal();
-}
-$("#pClose").onclick=()=>$("#profDlg").close();
-$("#pQuote").onclick=()=>{if(profileTarget){$("#profDlg").close();openQuote(profileTarget.id)}};
-$("#pShare").onclick=async()=>{
-  const p=profileTarget;if(!p)return;
-  const url=location.origin+location.pathname+"?q="+encodeURIComponent(p.sub)+"&city="+encodeURIComponent(p.city)+"#services";
-  const text=p.biz+" — "+p.sub+" in "+p.city+", from "+money(p.price)+" on ServiceConnect";
-  try{if(navigator.share){await navigator.share({title:"ServiceConnect",text,url})}else{await navigator.clipboard.writeText(text+" "+url);toast("Link copied — share it anywhere")}}catch(e){}
-};
-$("#pReport").onclick=()=>{
-  const p=profileTarget;if(!p)return;
-  const reports=store.get("sc_reports",[]);reports.push({id:p.id,biz:p.biz,at:new Date().toISOString()});store.set("sc_reports",reports);
-  $("#pOut").textContent="Thanks — your report is saved on this device. Reporting to our team launches with accounts; until then, do not pay anyone you do not trust.";
-};
-// Shareable search links: ?q=&cat=&city= applied on load, updated on search.
-(function(){
-  const u=new URLSearchParams(location.search);
-  if(u.get("q"))$("#q").value=u.get("q").slice(0,80);
-  if(CATS.some(c=>c[0]===u.get("cat")))$("#catSel").value=u.get("cat");
-  if(CITIES.includes(u.get("city")))$("#citySel").value=u.get("city");
-})();
-function syncUrl(){
-  const u=new URLSearchParams();
-  if($("#q").value.trim())u.set("q",$("#q").value.trim());
-  if($("#catSel").value)u.set("cat",$("#catSel").value);
-  if($("#citySel").value)u.set("city",$("#citySel").value);
-  history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:"")+"#services");
-}
-$("#searchForm").addEventListener("submit",syncUrl);
-render();renderActivity();toast("Listing removed from this device")});
+  document.querySelectorAll("[data-dellisting]").forEach(b=>b.onclick=()=>{mine=mine.filter(x=>x.id!==b.dataset.dellisting);store.set("sc_listings",mine);render();renderActivity();toast("Listing removed from this device")});
 }
 function render(){
   const raw=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value;
@@ -314,7 +275,7 @@ function render(){
   $("#empty").hidden=list.length>0;
   $("#cards").innerHTML=list.map(p=>`<article class="card">
     <div>${p.feat?'<span class="badge feat">Featured</span> ':''}${p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>'}</div>
-    <h3>${esc(p.biz)}</h3>
+    <h3><button class="linklike" data-profile="${p.id}" type="button">${esc(p.biz)}</button></h3>
     <p class="meta">${esc(p.sub)} · ${esc(p.city)}</p>
     ${p.example?'<p class="meta">Example — real providers show their reviews here</p>':p.rating?`<p class="meta"><span class="stars" aria-hidden="true">★★★★★</span> ${p.rating.toFixed(1)}${p.jobs?` · ${p.jobs} jobs done`:""}</p>`:'<p class="meta">New provider — no reviews yet</p>'}<p class="meta">${p.available===false?"Currently busy":"Available for enquiries"}</p>
     <p>${esc(p.desc||"")}</p>
@@ -363,6 +324,45 @@ for(const id of["favChip","availChip"]) $("#"+id).onclick=e=>{const b=e.currentT
 addEventListener("scroll",()=>$("#hdr").classList.toggle("scrolled",scrollY>24),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add("in")),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+let profileTarget=null;
+function openProfile(id){
+  const p=[...mine,...EXAMPLES].find(x=>x.id===id);if(!p)return;profileTarget=p;
+  $("#pBadges").innerHTML=(p.feat?'<span class="badge feat">Featured</span> ':'')+(p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>');
+  $("#pTitle").textContent=p.biz;
+  $("#pMeta").textContent=p.sub+" · "+p.cat+" · "+p.city+" · "+(p.available===false?"Currently busy":"Available for enquiries");
+  $("#pDesc").textContent=p.desc||"No description yet — ask the provider for details in your quote request.";
+  $("#pPrice").innerHTML=money(p.price)+' <small>starting price — final quote agreed with provider</small>';
+  $("#pTrust").textContent=p.example?"Example listing: no phone number, no reviews, no verified badge. Real providers show their reviews here.":(p.rating?"Rated "+p.rating.toFixed(1)+" from completed jobs.":"New provider — no reviews yet. Agree scope and price before work starts, and pay only on agreed terms.");
+  $("#pOut").textContent="";$("#profDlg").showModal();
+}
+$("#pClose").onclick=()=>$("#profDlg").close();
+$("#pQuote").onclick=()=>{if(profileTarget){$("#profDlg").close();openQuote(profileTarget.id)}};
+$("#pShare").onclick=async()=>{
+  const p=profileTarget;if(!p)return;
+  const url=location.origin+location.pathname+"?q="+encodeURIComponent(p.sub)+"&city="+encodeURIComponent(p.city)+"#services";
+  const text=p.biz+" — "+p.sub+" in "+p.city+", from "+money(p.price)+" on ServiceConnect";
+  try{if(navigator.share){await navigator.share({title:"ServiceConnect",text,url})}else{await navigator.clipboard.writeText(text+" "+url);toast("Link copied — share it anywhere")}}catch(e){}
+};
+$("#pReport").onclick=()=>{
+  const p=profileTarget;if(!p)return;
+  const reports=store.get("sc_reports",[]);reports.push({id:p.id,biz:p.biz,at:new Date().toISOString()});store.set("sc_reports",reports);
+  $("#pOut").textContent="Thanks — your report is saved on this device. Reporting to our team launches with accounts; until then, do not pay anyone you do not trust.";
+};
+// Shareable search links: ?q=&cat=&city= applied on load, updated on search.
+(function(){
+  const u=new URLSearchParams(location.search);
+  if(u.get("q"))$("#q").value=u.get("q").slice(0,80);
+  if(CATS.some(c=>c[0]===u.get("cat")))$("#catSel").value=u.get("cat");
+  if(CITIES.includes(u.get("city")))$("#citySel").value=u.get("city");
+})();
+function syncUrl(){
+  const u=new URLSearchParams();
+  if($("#q").value.trim())u.set("q",$("#q").value.trim());
+  if($("#catSel").value)u.set("cat",$("#catSel").value);
+  if($("#citySel").value)u.set("city",$("#citySel").value);
+  history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:"")+"#services");
+}
+$("#searchForm").addEventListener("submit",syncUrl);
 render();renderActivity();
 </script>
 </body>
