@@ -1,2 +1,16 @@
-# serviceconnect
-ServiceConnect — Nigeria service marketing and discovery marketplace
+# ServiceConnect — live site
+
+Public Phase 1 web version of ServiceConnect, Nigeria's service marketing and
+discovery marketplace. Single-file static site (`index.html`) deployed on
+GitHub Pages: https://muhammadulmalik-hash.github.io/serviceconnect/
+
+Features: search/filter by keyword, category, city and max price; compare up
+to 3 providers side by side; 14 categories; favourites; quote requests with tracking codes (WhatsApp handoff for real
+providers); free provider listing saved on-device (editable in My activity, listing code unchanged); pricing page (paid plans
+launch with Paystack — no payment is taken on this site yet).
+
+Honesty rules: example listings are marked, carry no phone numbers and no
+verified badges. Paid placements are labelled Featured/Sponsored.
+
+Full app (accounts, bookings, messaging, admin) lives in the ServiceConnect
+artifact; production Next.js/Prisma backend is in `../production/`.
