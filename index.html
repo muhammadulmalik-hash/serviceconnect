@@ -61,6 +61,8 @@ section{padding:4.5rem 0}@media(min-width:820px){section{padding:6rem 0}}
 .cat b{color:var(--ink);display:block;font-size:.95rem}.cat small{color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.4rem}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.5rem 1.05rem;font-weight:600;color:var(--ink);min-height:44px}
+#recentWrap{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+#recentWrap[hidden]{display:none}
 .chip[aria-pressed=true]{background:var(--forest);color:#fff;border-color:var(--forest)}
 .filters select{width:auto}
 .cards{grid-template-columns:1fr}@media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}@media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
@@ -122,7 +124,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <div><label for="catSel">Category</label><select id="catSel"><option value="">All categories</option></select></div>
 <div><label for="citySel">City</label><select id="citySel"><option value="">All cities</option></select></div>
 <button class="btn btn-forest" type="submit">Search</button>
-</form><div id="recentWrap" hidden style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.8rem"><span class="meta">Recent searches:</span><span id="recentChips" style="display:flex;gap:.5rem;flex-wrap:wrap"></span><button class="chip" id="recentClear" type="button">Clear</button></div></div>
+</form><div id="recentWrap" hidden><span class="meta">Recent searches:</span><span id="recentChips" style="display:flex;gap:.5rem;flex-wrap:wrap"></span><button class="chip" id="recentClear" type="button">Clear</button></div></div>
 
 <section id="categories"><div class="shell">
 <div class="sec-head reveal"><p class="eyebrow">Browse</p><h2>Every service, one place</h2><p>Fourteen categories built for Nigerian homes, schools, events and businesses.</p></div>
