@@ -167,6 +167,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <div style="display:grid;gap:.9rem;grid-template-columns:1fr 1fr">
 <div><label for="lprice">Starting price (₦) *</label><input id="lprice" required type="number" min="0" step="100" placeholder="5000"></div>
 <div><label for="lwa">WhatsApp number *</label><input id="lwa" required inputmode="tel" placeholder="0803 000 0000"></div></div>
+<div><label for="larea">Areas you cover</label><input id="larea" maxlength="90" placeholder="e.g. Ikeja, Lekki, Surulere — customers can search these"></div>
 <div><label for="ldesc">About your service</label><textarea id="ldesc" maxlength="400" placeholder="Experience, areas you cover, what is included…"></textarea></div>
 <button class="btn btn-forest" id="listSubmit" type="submit" style="justify-content:center">Publish my free listing</button>
 <button class="btn btn-line" id="listCancel" type="button" hidden style="justify-content:center">Cancel editing</button>
@@ -195,6 +196,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <p class="empty" id="noQuotes">No quote requests yet. Find a service above and tap “Request a quote”.</p>
 <h3 style="margin:2rem 0 .8rem">My listings</h3>
 <div class="grid cards" id="myListings"></div>
+<p style="margin-top:1.6rem"><button class="btn btn-line" id="exportData" type="button">⬇ Download a backup of my data</button> <span class="meta">Saves your listings, quote requests and favourites as a file — keep it safe, since they live only in this browser until accounts launch.</span></p>
 <p class="empty" id="noListings">You have not listed a service on this device yet. <a href="#list">List free</a>.</p>
 </div></section>
 </main>
@@ -282,7 +284,7 @@ function renderActivity(){
   document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const p=mine.find(x=>x.id===b.dataset.toggle);if(p){p.available=p.available===false;store.set("sc_listings",mine);render();renderActivity()}});
   document.querySelectorAll("[data-dellisting]").forEach(b=>b.onclick=()=>{mine=mine.filter(x=>x.id!==b.dataset.dellisting);store.set("sc_listings",mine);render();renderActivity();toast("Listing removed from this device")});
   document.querySelectorAll("[data-editlisting]").forEach(b=>b.onclick=()=>{const p=mine.find(x=>x.id===b.dataset.editlisting);if(!p)return;editingId=p.id;
-    $("#biz").value=p.biz;$("#lcat").value=p.cat;$("#lcity").value=p.city;$("#lsub").value=p.sub;$("#lprice").value=p.price;$("#lwa").value=p.wa||"";$("#ldesc").value=p.desc||"";
+    $("#biz").value=p.biz;$("#lcat").value=p.cat;$("#lcity").value=p.city;$("#lsub").value=p.sub;$("#lprice").value=p.price;$("#lwa").value=p.wa||"";$("#larea").value=p.area||"";$("#ldesc").value=p.desc||"";
     $("#listSubmit").textContent="Save changes";$("#listCancel").hidden=false;$("#listOut").textContent="Editing "+p.biz+" — your listing code stays the same.";
     document.querySelector("#list").scrollIntoView({behavior:"smooth"});$("#biz").focus()});
 }
@@ -291,7 +293,7 @@ function render(){
   const terms=raw?raw.split(/\s+/).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]):[];
   let list=[...mine,...EXAMPLES].filter(p=>
     (!cat||p.cat===cat)&&(!city||p.city===city)&&(!maxP||p.price<=maxP)&&
-    (!terms.length||terms.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+p.desc).toLowerCase().includes(t)))&&
+    (!terms.length||terms.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+(p.area||"")+" "+p.desc).toLowerCase().includes(t)))&&
     (!$("#favChip").getAttribute("aria-pressed").includes("true")||favs.has(p.id))&&
     (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available));
   const rt=p=>p.example?0:(p.rating||0), jb=p=>p.example?0:(p.jobs||0);
@@ -302,7 +304,7 @@ function render(){
   $("#cards").innerHTML=list.map(p=>`<article class="card">
     <div>${p.feat?'<span class="badge feat">Featured</span> ':''}${p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>'}</div>
     <h3><button class="linklike" data-profile="${p.id}" type="button">${esc(p.biz)}</button></h3>
-    <p class="meta">${esc(p.sub)} · ${esc(p.city)}</p>
+    <p class="meta">${esc(p.sub)} · ${esc(p.city)}${p.area?` · covers ${esc(p.area)}`:""}</p>
     ${p.example?'<p class="meta">Example — real providers show their reviews here</p>':p.rating?`<p class="meta"><span class="stars" aria-hidden="true">★★★★★</span> ${p.rating.toFixed(1)}${p.jobs?` · ${p.jobs} jobs done`:""}</p>`:'<p class="meta">New provider — no reviews yet</p>'}<p class="meta">${p.available===false?"Currently busy":"Available for enquiries"}</p>
     <p>${esc(p.desc||"")}</p>
     <p class="price">${money(p.price)} <small>starting price</small></p>
@@ -327,7 +329,7 @@ function openCompare(){
   if(list.length<2)return;
   const low=Math.min(...list.map(p=>p.price));
   const rev=p=>p.example?"Example — no reviews":(p.rating?p.rating.toFixed(1)+" ★"+(p.jobs?" · "+p.jobs+" jobs":""):"New — no reviews yet");
-  const rows=[["Service",p=>esc(p.sub)],["Category",p=>esc(p.cat)],["City",p=>esc(p.city)],
+  const rows=[["Service",p=>esc(p.sub)],["Category",p=>esc(p.cat)],["City",p=>esc(p.city)],["Areas covered",p=>p.area?esc(p.area):"—"],
     ["Starting price",p=>p.price===low?`<span class="lowest">${money(p.price)} · lowest</span>`:money(p.price)],
     ["Availability",p=>p.available===false?"Currently busy":"Available for enquiries"],
     ["Reviews",p=>rev(p)],["Type",p=>p.example?"Example listing":"Real provider"]];
@@ -365,13 +367,13 @@ $("#listForm").addEventListener("submit",e=>{
   e.preventDefault();
   if(!ngPhone($("#lwa").value)){$("#listOut").textContent="Please enter a valid Nigerian WhatsApp number, e.g. 0803 000 0000.";return}
   if(!(+$("#lprice").value>=0)){$("#listOut").textContent="Please enter a starting price of ₦0 or more.";return}
-  if(editingId){const p=mine.find(x=>x.id===editingId);if(p){Object.assign(p,{biz:$("#biz").value.trim(),cat:$("#lcat").value,city:$("#lcity").value,sub:$("#lsub").value.trim(),price:+$("#lprice").value,wa:$("#lwa").value.trim(),desc:$("#ldesc").value.trim()});
+  if(editingId){const p=mine.find(x=>x.id===editingId);if(p){Object.assign(p,{biz:$("#biz").value.trim(),cat:$("#lcat").value,city:$("#lcity").value,sub:$("#lsub").value.trim(),price:+$("#lprice").value,wa:$("#lwa").value.trim(),area:$("#larea").value.trim(),desc:$("#ldesc").value.trim()});
     store.set("sc_listings",mine);$("#listOut").innerHTML=`✅ <b>${esc(p.biz)}</b> updated. Your listing code <b>${esc(p.code||"—")}</b> is unchanged.`;
     editingId=null;e.target.reset();$("#listSubmit").textContent="Publish my free listing";$("#listCancel").hidden=true;render();renderActivity();
     document.querySelector("#services").scrollIntoView({behavior:"smooth"});toast("Listing updated");return}}
   const code=Math.random().toString(36).slice(2,8).toUpperCase();
   const p={id:"me"+Date.now(),biz:$("#biz").value.trim(),cat:$("#lcat").value,city:$("#lcity").value,sub:$("#lsub").value.trim(),
-    price:+$("#lprice").value,wa:$("#lwa").value.trim(),desc:$("#ldesc").value.trim(),rating:0,jobs:0,feat:false,example:false,available:true,code};
+    price:+$("#lprice").value,wa:$("#lwa").value.trim(),area:$("#larea").value.trim(),desc:$("#ldesc").value.trim(),rating:0,jobs:0,feat:false,example:false,available:true,code};
   mine.unshift(p);store.set("sc_listings",mine);
   $("#listOut").innerHTML=`🎉 <b>${esc(p.biz)}</b> is now listed above. Your private listing code is <b>${code}</b> — screenshot it. Customers can request quotes and reach your WhatsApp.`;
   e.target.reset();$("#catSel").value="";$("#citySel").value="";$("#q").value="";render();renderActivity();
@@ -392,7 +394,7 @@ function openProfile(id){
   const p=[...mine,...EXAMPLES].find(x=>x.id===id);if(!p)return;profileTarget=p;
   $("#pBadges").innerHTML=(p.feat?'<span class="badge feat">Featured</span> ':'')+(p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>');
   $("#pTitle").textContent=p.biz;
-  $("#pMeta").textContent=p.sub+" · "+p.cat+" · "+p.city+" · "+(p.available===false?"Currently busy":"Available for enquiries");
+  $("#pMeta").textContent=p.sub+" · "+p.cat+" · "+p.city+(p.area?" · covers "+p.area:"")+" · "+(p.available===false?"Currently busy":"Available for enquiries");
   $("#pDesc").textContent=p.desc||"No description yet — ask the provider for details in your quote request.";
   $("#pPrice").innerHTML=money(p.price)+' <small>starting price — final quote agreed with provider</small>';
   $("#pTrust").textContent=p.example?"Example listing: no phone number, no reviews, no verified badge. Real providers show their reviews here.":(p.rating?"Rated "+p.rating.toFixed(1)+" from completed jobs.":"New provider — no reviews yet. Agree scope and price before work starts, and pay only on agreed terms.");
@@ -410,6 +412,13 @@ $("#pReport").onclick=()=>{
   const p=profileTarget;if(!p)return;
   const reports=store.get("sc_reports",[]);reports.push({id:p.id,biz:p.biz,at:new Date().toISOString()});store.set("sc_reports",reports);
   $("#pOut").textContent="Thanks — your report is saved on this device. Reporting to our team launches with accounts; until then, do not pay anyone you do not trust.";
+};
+$("#exportData").onclick=()=>{
+  const data={exportedAt:new Date().toISOString(),note:"ServiceConnect backup from this browser. Listings and quote requests live on this device until accounts launch.",listings:mine,quoteRequests:store.get("sc_requests",[]),favourites:[...favs]};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="serviceconnect-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Backup downloaded — keep it somewhere safe");
 };
 // Shareable search links: ?q=&cat=&city= applied on load, updated on search.
 (function(){

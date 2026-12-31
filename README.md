@@ -8,7 +8,10 @@ Features: search/filter by keyword, category, city and max price (one-tap
 clear filters); compare up
 to 3 providers side by side; 14 categories; favourites; quote requests with tracking codes (WhatsApp handoff for real
 providers) and on-device status tracking (Requested → Agreed → Done, or
-Cancelled/Reopened) in My activity; free provider listing saved on-device (editable in My activity, listing code unchanged); pricing page (paid plans
+Cancelled/Reopened) in My activity, with a one-tap JSON backup download of
+your on-device data; free provider listing saved on-device (editable in My
+activity, listing code unchanged) including searchable "areas you cover"
+(e.g. Ikeja, Lekki) shown on cards, profiles and compare; pricing page (paid plans
 launch with Paystack — no payment is taken on this site yet).
 
 Honesty rules: example listings are marked, carry no phone numbers and no
