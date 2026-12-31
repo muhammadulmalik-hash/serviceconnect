@@ -89,6 +89,11 @@ dialog{border:0;border-radius:var(--r2);padding:0;max-width:min(560px,92vw);widt
 dialog::backdrop{background:rgb(7 39 28/.55);backdrop-filter:blur(3px)}
 .dlg{padding:1.8rem;display:grid;gap:.9rem}.dlg .x{justify-self:end;background:#f3eee2;border:0;width:44px;height:44px;border-radius:999px;font-size:1.1rem}
 .faq details{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.3rem;margin-bottom:.8rem}.faq summary{font-weight:700;color:var(--ink);cursor:pointer;min-height:32px}.prof .row{display:flex;gap:.6rem;flex-wrap:wrap}.prof .row .btn{flex:1;justify-content:center}.linklike{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}.linklike:hover{text-decoration:underline}
+.cmpbtn{align-self:flex-start}.cmpbtn[aria-pressed=true]{background:var(--forest);color:#fff;border-color:var(--forest)}
+.tray{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,220%);background:var(--forest);color:#fff;border-radius:999px;box-shadow:var(--sh2);z-index:70;display:flex;gap:.7rem;align-items:center;padding:.55rem .55rem .55rem 1.3rem;transition:.35s var(--ease);max-width:94vw}
+.tray.show{transform:translate(-50%,0)}.tray .btn{min-height:44px}
+#cmpDlg{max-width:min(880px,94vw)}.cmpwrap{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;min-width:520px}table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:.7rem .8rem;text-align:left;vertical-align:top}table.cmp th{color:var(--ink);font-family:Sora}table.cmp td:first-child{color:var(--muted);font-weight:600;white-space:nowrap}.lowest{color:var(--wa-h);font-weight:800}
 .toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,200%);background:var(--forest);color:#fff;padding:.9rem 1.4rem;border-radius:999px;box-shadow:var(--sh2);z-index:80;transition:.35s var(--ease);max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#fff}footer a{color:#ffd98a}
@@ -130,6 +135,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <button class="chip" id="favChip" aria-pressed="false">♥ Favourites</button>
 <button class="chip" id="availChip" aria-pressed="false">Available now</button>
 <label style="margin:0">Sort <select id="sortSel"><option value="feat">Featured first</option><option value="price">Lowest price</option><option value="rating">Highest rated</option><option value="jobs">Most jobs</option></select></label>
+<label style="margin:0">Max price <select id="maxPrice"><option value="">Any price</option><option value="5000">Up to ₦5,000</option><option value="10000">Up to ₦10,000</option><option value="25000">Up to ₦25,000</option><option value="50000">Up to ₦50,000</option><option value="100000">Up to ₦100,000</option><option value="200000">Up to ₦200,000</option></select></label>
 <span class="meta" id="count"></span>
 </div>
 <div class="grid cards" id="cards"></div>
@@ -216,6 +222,13 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <button class="linklike meta" id="pReport" type="button" style="text-decoration:underline">Report this listing</button>
 <p class="meta" id="pOut" role="status"></p>
 </div></dialog>
+<div class="tray" id="cmpTray" role="region" aria-label="Compare providers"><span id="cmpTrayTxt"></span><button class="btn btn-amber" id="cmpOpen" type="button">Compare</button><button class="btn btn-ghost" id="cmpClear" type="button">Clear</button></div>
+<dialog id="cmpDlg" aria-labelledby="cmpTitle"><div class="dlg">
+<button class="x" type="button" id="cmpClose" aria-label="Close">✕</button>
+<h3 id="cmpTitle">Compare providers</h3>
+<p class="meta">Starting prices only — final quote is agreed with the provider. Example listings have no reviews or verified badges.</p>
+<div class="cmpwrap" id="cmpBody"></div>
+</div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -238,6 +251,7 @@ const EXAMPLES=[
 const $=s=>document.querySelector(s), money=n=>"₦"+Number(n).toLocaleString("en-NG");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mine=store.get("sc_listings",[]), favs=new Set(store.get("sc_favs",[])), quoteTarget=null;
+let cmp=new Set(store.get("sc_compare",[]).filter(id=>[...mine,...EXAMPLES].some(p=>p.id===id)).slice(0,3));
 for(const [name,icon] of CATS){
   $("#catSel").insertAdjacentHTML("beforeend",`<option>${name}</option>`);
   $("#lcat").insertAdjacentHTML("beforeend",`<option>${name}</option>`);
@@ -262,10 +276,10 @@ function renderActivity(){
   document.querySelectorAll("[data-dellisting]").forEach(b=>b.onclick=()=>{mine=mine.filter(x=>x.id!==b.dataset.dellisting);store.set("sc_listings",mine);render();renderActivity();toast("Listing removed from this device")});
 }
 function render(){
-  const raw=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value;
+  const raw=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value,maxP=+$("#maxPrice").value||0;
   const terms=raw?raw.split(/\s+/).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]):[];
   let list=[...mine,...EXAMPLES].filter(p=>
-    (!cat||p.cat===cat)&&(!city||p.city===city)&&
+    (!cat||p.cat===cat)&&(!city||p.city===city)&&(!maxP||p.price<=maxP)&&
     (!terms.length||terms.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+p.desc).toLowerCase().includes(t)))&&
     (!$("#favChip").getAttribute("aria-pressed").includes("true")||favs.has(p.id))&&
     (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available));
@@ -282,11 +296,39 @@ function render(){
     <p class="price">${money(p.price)} <small>starting price</small></p>
     <div class="row"><button class="btn btn-line" data-profile="${p.id}" type="button">View profile</button><button class="btn btn-wa" data-quote="${p.id}">Request a quote</button>
     <button class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.biz)} to favourites">♥</button></div>
+    <button class="chip cmpbtn" data-cmp="${p.id}" type="button" aria-pressed="${cmp.has(p.id)}">${cmp.has(p.id)?"✓ In compare":"＋ Compare"}</button>
   </article>`).join("");
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set("sc_favs",[...favs]);render()});
   document.querySelectorAll("[data-quote]").forEach(b=>b.onclick=()=>openQuote(b.dataset.quote));
   document.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>openProfile(b.dataset.profile));
+  document.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{const id=b.dataset.cmp;
+    if(cmp.has(id))cmp.delete(id);else if(cmp.size>=3){toast("You can compare up to 3 providers — remove one first");return}else cmp.add(id);
+    store.set("sc_compare",[...cmp]);render();renderTray()});
 }
+function renderTray(){
+  const t=$("#cmpTray");t.classList.toggle("show",cmp.size>0);
+  $("#cmpTrayTxt").textContent=cmp.size+" provider"+(cmp.size===1?"":"s")+" selected";
+  $("#cmpOpen").disabled=cmp.size<2;$("#cmpOpen").textContent=cmp.size<2?"Pick 1 more":"Compare now";
+}
+function openCompare(){
+  const list=[...cmp].map(id=>[...mine,...EXAMPLES].find(p=>p.id===id)).filter(Boolean);
+  if(list.length<2)return;
+  const low=Math.min(...list.map(p=>p.price));
+  const rev=p=>p.example?"Example — no reviews":(p.rating?p.rating.toFixed(1)+" ★"+(p.jobs?" · "+p.jobs+" jobs":""):"New — no reviews yet");
+  const rows=[["Service",p=>esc(p.sub)],["Category",p=>esc(p.cat)],["City",p=>esc(p.city)],
+    ["Starting price",p=>p.price===low?`<span class="lowest">${money(p.price)} · lowest</span>`:money(p.price)],
+    ["Availability",p=>p.available===false?"Currently busy":"Available for enquiries"],
+    ["Reviews",p=>rev(p)],["Type",p=>p.example?"Example listing":"Real provider"]];
+  $("#cmpBody").innerHTML=`<table class="cmp"><tr><td></td>${list.map(p=>`<th>${esc(p.biz)}</th>`).join("")}</tr>`+
+    rows.map(([k,f])=>`<tr><td>${k}</td>${list.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")+
+    `<tr><td></td>${list.map(p=>`<td><button class="btn btn-wa" data-cmpquote="${p.id}" type="button">Request a quote</button> <button class="chip" data-cmpdel="${p.id}" type="button">Remove</button></td>`).join("")}</tr></table>`;
+  document.querySelectorAll("[data-cmpquote]").forEach(b=>b.onclick=()=>{$("#cmpDlg").close();openQuote(b.dataset.cmpquote)});
+  document.querySelectorAll("[data-cmpdel]").forEach(b=>b.onclick=()=>{cmp.delete(b.dataset.cmpdel);store.set("sc_compare",[...cmp]);render();renderTray();if(cmp.size>=2)openCompare();else $("#cmpDlg").close()});
+  if(!$("#cmpDlg").open)$("#cmpDlg").showModal();
+}
+$("#cmpOpen").onclick=openCompare;
+$("#cmpClose").onclick=()=>$("#cmpDlg").close();
+$("#cmpClear").onclick=()=>{cmp.clear();store.set("sc_compare",[]);render();renderTray()};
 function openQuote(id){
   quoteTarget=[...mine,...EXAMPLES].find(p=>p.id===id);if(!quoteTarget)return;
   $("#qWho").textContent=quoteTarget.biz+" · "+quoteTarget.sub+" · "+quoteTarget.city+" · from "+money(quoteTarget.price);
@@ -319,7 +361,7 @@ $("#listForm").addEventListener("submit",e=>{
   document.querySelector("#services").scrollIntoView({behavior:"smooth"});toast("Your free listing is live in search");
 });
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();render();document.querySelector("#services").scrollIntoView({behavior:"smooth"})});
-["q","catSel","citySel","sortSel"].forEach(id=>$("#"+id).addEventListener("input",render));
+["q","catSel","citySel","sortSel","maxPrice"].forEach(id=>$("#"+id).addEventListener("input",render));
 for(const id of["favChip","availChip"]) $("#"+id).onclick=e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");render()};
 addEventListener("scroll",()=>$("#hdr").classList.toggle("scrolled",scrollY>24),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add("in")),{threshold:.12});
@@ -354,16 +396,18 @@ $("#pReport").onclick=()=>{
   if(u.get("q"))$("#q").value=u.get("q").slice(0,80);
   if(CATS.some(c=>c[0]===u.get("cat")))$("#catSel").value=u.get("cat");
   if(CITIES.includes(u.get("city")))$("#citySel").value=u.get("city");
+  if(["5000","10000","25000","50000","100000","200000"].includes(u.get("max")))$("#maxPrice").value=u.get("max");
 })();
 function syncUrl(){
   const u=new URLSearchParams();
   if($("#q").value.trim())u.set("q",$("#q").value.trim());
   if($("#catSel").value)u.set("cat",$("#catSel").value);
   if($("#citySel").value)u.set("city",$("#citySel").value);
+  if($("#maxPrice").value)u.set("max",$("#maxPrice").value);
   history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:"")+"#services");
 }
 $("#searchForm").addEventListener("submit",syncUrl);
-render();renderActivity();
+render();renderActivity();renderTray();
 </script>
 </body>
 </html>
