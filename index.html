@@ -218,11 +218,13 @@ for(const [name,icon] of CATS){
 for(const c of CITIES){$("#citySel").insertAdjacentHTML("beforeend",`<option>${c}</option>`);$("#lcity").insertAdjacentHTML("beforeend",`<option>${c}</option>`)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),4200)}
+const SYN={plumber:"plumbing pipe",electrician:"electrical wiring inverter",tutor:"tutoring lessons jamb waec",teacher:"tutoring lessons",cleaner:"cleaning",caterer:"catering food",mechanic:"auto car",makeup:"beauty glow",painter:"painting",carpenter:"furniture",tailor:"fashion sewing",barber:"hair",photographer:"photography camera",dj:"events music",mover:"moving logistics",dispatch:"delivery rider",gen:"generator inverter",ac:"air conditioner refrigeration",fridge:"refrigeration",website:"web design digital",logo:"branding graphic printing"};
 function render(){
-  const q=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value;
+  const raw=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value;
+  const terms=raw?raw.split(/\s+/).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]):[];
   let list=[...mine,...EXAMPLES].filter(p=>
     (!cat||p.cat===cat)&&(!city||p.city===city)&&
-    (!q||(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+p.desc).toLowerCase().includes(q))&&
+    (!terms.length||terms.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+p.desc).toLowerCase().includes(t)))&&
     (!$("#favChip").getAttribute("aria-pressed").includes("true")||favs.has(p.id))&&
     (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available));
   list.sort((a,b)=>sort==="price"?a.price-b.price:sort==="rating"?b.rating-a.rating:sort==="jobs"?b.jobs-a.jobs:(b.feat-a.feat)||(b.rating-a.rating));
