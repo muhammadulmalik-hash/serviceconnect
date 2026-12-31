@@ -196,7 +196,8 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <p class="empty" id="noQuotes">No quote requests yet. Find a service above and tap “Request a quote”.</p>
 <h3 style="margin:2rem 0 .8rem">My listings</h3>
 <div class="grid cards" id="myListings"></div>
-<p style="margin-top:1.6rem"><button class="btn btn-line" id="exportData" type="button">⬇ Download a backup of my data</button> <span class="meta">Saves your listings, quote requests and favourites as a file — keep it safe, since they live only in this browser until accounts launch.</span></p>
+<p style="margin-top:1.6rem"><button class="btn btn-line" id="exportData" type="button">⬇ Download a backup of my data</button> <button class="btn btn-line" id="importData" type="button">⬆ Restore a backup</button><input type="file" id="importFile" accept="application/json,.json" hidden> <span class="meta">Saves your listings, quote requests and favourites as a file — keep it safe, since they live only in this browser until accounts launch. Restoring merges a backup into this device without deleting what is already here.</span></p>
+<p class="meta" id="importOut" role="status"></p>
 <p class="empty" id="noListings">You have not listed a service on this device yet. <a href="#list">List free</a>.</p>
 </div></section>
 </main>
@@ -420,6 +421,49 @@ $("#exportData").onclick=()=>{
   a.download="serviceconnect-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   toast("Backup downloaded — keep it somewhere safe");
 };
+$("#importData").onclick=()=>$("#importFile").click();
+$("#importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const out=$("#importOut");
+  try{
+    if(f.size>1024*1024)throw new Error("That file is too large to be a ServiceConnect backup.");
+    const data=JSON.parse(await f.text());
+    if(!data||typeof data!=="object"||!Array.isArray(data.listings))throw new Error("That does not look like a ServiceConnect backup file.");
+    const clean=(v,n)=>String(v??"").replace(/<[^>]*>/g,"").trim().slice(0,n);
+    let addedL=0,addedQ=0;
+    for(const raw of data.listings.slice(0,50)){
+      if(!raw||typeof raw!=="object")continue;
+      const biz=clean(raw.biz,60),sub=clean(raw.sub,80);
+      if(!biz||!sub)continue;
+      const id=clean(raw.id,40)||("imp"+Date.now()+addedL);
+      if(mine.some(p=>p.id===id))continue;
+      // Imported listings never carry trust signals: no featured, rating or job counts.
+      mine.push({id,biz,sub,cat:CATS.some(c=>c[0]===raw.cat)?raw.cat:"Other Services",
+        city:CITIES.includes(raw.city)?raw.city:"Other",area:clean(raw.area,120),
+        price:Math.max(0,Math.min(100000000,Math.round(Number(raw.price)||0))),
+        desc:clean(raw.desc,500),wa:ngPhone(raw.wa)||"",available:raw.available!==false,
+        code:clean(raw.code,20),example:false,feat:false});
+      addedL++;
+    }
+    store.set("sc_listings",mine);
+    const reqs=store.get("sc_requests",[]);
+    for(const raw of (Array.isArray(data.quoteRequests)?data.quoteRequests:[]).slice(0,200)){
+      if(!raw||typeof raw!=="object"||!clean(raw.code,20))continue;
+      if(reqs.some(r=>r.code===raw.code))continue;
+      reqs.push({code:clean(raw.code,20),provider:clean(raw.provider||raw.biz,60),
+        name:clean(raw.name,60),phone:clean(raw.phone,20),msg:clean(raw.msg,500),
+        status:clean(raw.status,30)||"Requested",at:clean(raw.at,40)});
+      addedQ++;
+    }
+    store.set("sc_requests",reqs);
+    for(const id of (Array.isArray(data.favourites)?data.favourites:[]).slice(0,200))
+      if(typeof id==="string"&&id.length<=40)favs.add(id);
+    store.set("sc_favs",[...favs]);
+    render();renderActivity();
+    out.textContent="Backup restored: "+addedL+" listing(s) and "+addedQ+" quote request(s) added. Anything already on this device was kept.";
+    toast("Backup restored");
+  }catch(err){out.textContent=err.message||"Could not read that backup file."}
+});
 // Shareable search links: ?q=&cat=&city= applied on load, updated on search.
 (function(){
   const u=new URLSearchParams(location.search);
