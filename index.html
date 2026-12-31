@@ -99,7 +99,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <a class="skip" href="#services">Skip to services</a>
 <header id="hdr"><div class="shell nav">
 <a class="logo" href="#top" aria-label="ServiceConnect home"><span class="mark"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="#f2a81d"/><circle cx="42" cy="42" r="9" fill="#fff7e8"/><path d="M30 30l6 6" stroke="#f2a81d" stroke-width="7" stroke-linecap="round"/></svg></span>Service<em>Connect</em></a>
-<nav aria-label="Main"><a href="#categories">Categories</a><a href="#services">Find a service</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></nav>
+<nav aria-label="Main"><a href="#categories">Categories</a><a href="#services">Find a service</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#activity">My activity</a></nav>
 <a class="btn btn-amber" href="#list" style="margin-left:auto">List your service — free</a>
 </div></header>
 
@@ -171,12 +171,21 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <div class="plan hot reveal"><span class="badge">Most popular</span><h3 style="margin-top:.6rem">Professional</h3><p class="price">₦4,999 <small>/month · coming soon</small></p><ul><li>Up to 5 listings</li><li>Featured placement</li><li>Enquiry analytics</li></ul><a class="btn btn-amber" href="#list">Start free today</a></div>
 <div class="plan reveal"><h3>Business Plus</h3><p class="price">₦12,999 <small>/month · coming soon</small></p><ul><li>Unlimited listings</li><li>Sponsored campaigns</li><li>Priority support</li></ul><a class="btn btn-line" href="#list">Start free today</a></div>
 </div></div></section>
+<section id="activity" style="padding-top:1rem"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">My activity</p><h2>Your quotes &amp; listings on this device</h2><p>Until accounts launch, your quote requests and listings live only in this browser. Nothing here is sent to a server.</p></div>
+<h3 style="margin-bottom:.8rem">Saved quote requests</h3>
+<div class="grid cards" id="myQuotes"></div>
+<p class="empty" id="noQuotes">No quote requests yet. Find a service above and tap “Request a quote”.</p>
+<h3 style="margin:2rem 0 .8rem">My listings</h3>
+<div class="grid cards" id="myListings"></div>
+<p class="empty" id="noListings">You have not listed a service on this device yet. <a href="#list">List free</a>.</p>
+</div></section>
 </main>
 
 <footer><div class="shell">
 <h3>ServiceConnect</h3>
 <p>Nigeria's service marketing and discovery marketplace. Example listings carry no phone numbers and no verified badges. Paid placements are always labelled Sponsored or Featured.</p>
-<p><a href="#services">Find a service</a> · <a href="#list">Become a provider</a> · <a href="#pricing">Pricing</a></p>
+<p><a href="#services">Find a service</a> · <a href="#list">Become a provider</a> · <a href="#pricing">Pricing</a> · <a href="#activity">My activity</a></p>
 <p class="meta" style="color:#8fae9c">© 2026 ServiceConnect. Built in Nigeria.</p>
 </div></footer>
 
@@ -223,6 +232,17 @@ for(const c of CITIES){$("#citySel").insertAdjacentHTML("beforeend",`<option>${c
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),4200)}
 const SYN={plumber:"plumbing pipe",electrician:"electrical wiring inverter",tutor:"tutoring lessons jamb waec",teacher:"tutoring lessons",cleaner:"cleaning",caterer:"catering food",mechanic:"auto car",makeup:"beauty glow",painter:"painting",carpenter:"furniture",tailor:"fashion sewing",barber:"hair",photographer:"photography camera",dj:"events music",mover:"moving logistics",dispatch:"delivery rider",gen:"generator inverter",ac:"air conditioner refrigeration",fridge:"refrigeration",website:"web design digital",logo:"branding graphic printing"};
+function ngPhone(v){let d=String(v).replace(/\D/g,"");if(d.startsWith("234"))d=d.slice(3);else if(d.startsWith("0"))d=d.slice(1);return /^[789][01]\d{8}$/.test(d)?"234"+d:null}
+function renderActivity(){
+  const reqs=store.get("sc_requests",[]);
+  $("#noQuotes").hidden=reqs.length>0;
+  $("#myQuotes").innerHTML=reqs.slice().reverse().map(r=>`<article class="card"><div><span class="badge">${esc(r.status||"Requested")}</span></div><h3>${esc(r.provider)}</h3><p class="meta">Code <b>${esc(r.code)}</b> · ${new Date(r.at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})}</p><p>${esc(r.msg)}</p><div class="row"><button class="btn btn-line" data-delquote="${esc(r.code)}">Remove</button></div></article>`).join("");
+  document.querySelectorAll("[data-delquote]").forEach(b=>b.onclick=()=>{store.set("sc_requests",store.get("sc_requests",[]).filter(r=>r.code!==b.dataset.delquote));renderActivity();toast("Quote request removed from this device")});
+  $("#noListings").hidden=mine.length>0;
+  $("#myListings").innerHTML=mine.map(p=>`<article class="card"><div><span class="badge">${p.available===false?"Busy":"Available"}</span></div><h3>${esc(p.biz)}</h3><p class="meta">${esc(p.sub)} · ${esc(p.city)} · from ${money(p.price)}</p><p class="meta">Listing code <b>${esc(p.code||"—")}</b></p><div class="row"><button class="btn btn-line" data-toggle="${p.id}">${p.available===false?"Mark available":"Mark busy"}</button><button class="btn btn-line" data-dellisting="${p.id}">Remove</button></div></article>`).join("");
+  document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const p=mine.find(x=>x.id===b.dataset.toggle);if(p){p.available=p.available===false;store.set("sc_listings",mine);render();renderActivity()}});
+  document.querySelectorAll("[data-dellisting]").forEach(b=>b.onclick=()=>{mine=mine.filter(x=>x.id!==b.dataset.dellisting);store.set("sc_listings",mine);render();renderActivity();toast("Listing removed from this device")});
+}
 function render(){
   const raw=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value;
   const terms=raw?raw.split(/\s+/).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]):[];
@@ -238,7 +258,7 @@ function render(){
     <div>${p.feat?'<span class="badge feat">Featured</span> ':''}${p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>'}</div>
     <h3>${esc(p.biz)}</h3>
     <p class="meta">${esc(p.sub)} · ${esc(p.city)}</p>
-    ${p.example?'<p class="meta">Example — real providers show their reviews here</p>':`<p class="meta"><span class="stars" aria-hidden="true">★★★★★</span> ${p.rating?p.rating.toFixed(1):"New"}${p.jobs?` · ${p.jobs} jobs done`:""}</p>`}
+    ${p.example?'<p class="meta">Example — real providers show their reviews here</p>':p.rating?`<p class="meta"><span class="stars" aria-hidden="true">★★★★★</span> ${p.rating.toFixed(1)}${p.jobs?` · ${p.jobs} jobs done`:""}</p>`:'<p class="meta">New provider — no reviews yet</p>'}<p class="meta">${p.available===false?"Currently busy":"Available for enquiries"}</p>
     <p>${esc(p.desc||"")}</p>
     <p class="price">${money(p.price)} <small>starting price</small></p>
     <div class="row"><button class="btn btn-wa" data-quote="${p.id}">Request a quote</button>
@@ -256,6 +276,7 @@ function openQuote(id){
 $("#qClose").onclick=()=>$("#quoteDlg").close();
 $("#quoteForm").addEventListener("submit",e=>{
   e.preventDefault();const p=quoteTarget;if(!p)return;
+  if(!ngPhone($("#qPhone").value)){$("#qOut").textContent="Please enter a valid Nigerian phone number, e.g. 0803 000 0000.";return}
   const code="SC-"+Math.random().toString(36).slice(2,8).toUpperCase();
   const req={code,provider:p.biz,name:$("#qName").value.trim(),phone:$("#qPhone").value.trim(),msg:$("#qMsg").value.trim(),at:new Date().toISOString(),status:"Requested"};
   const all=store.get("sc_requests",[]);all.push(req);store.set("sc_requests",all);
@@ -263,16 +284,18 @@ $("#quoteForm").addEventListener("submit",e=>{
     const text=encodeURIComponent(`Hello ${p.biz}, I found you on ServiceConnect. ${req.msg} — ${req.name} (quote code ${code})`);
     $("#qOut").innerHTML=`Saved with code <b>${code}</b>. <a href="https://wa.me/${num}?text=${text}" target="_blank" rel="noopener">Continue on WhatsApp →</a>`;
   }else{$("#qOut").innerHTML=`Request saved on this device. Your tracking code is <b>${code}</b> — keep it safe.`}
-  toast("Quote request saved · "+code);
+  renderActivity();toast("Quote request saved · "+code);
 });
 $("#listForm").addEventListener("submit",e=>{
   e.preventDefault();
+  if(!ngPhone($("#lwa").value)){$("#listOut").textContent="Please enter a valid Nigerian WhatsApp number, e.g. 0803 000 0000.";return}
+  if(!(+$("#lprice").value>=0)){$("#listOut").textContent="Please enter a starting price of ₦0 or more.";return}
   const code=Math.random().toString(36).slice(2,8).toUpperCase();
   const p={id:"me"+Date.now(),biz:$("#biz").value.trim(),cat:$("#lcat").value,city:$("#lcity").value,sub:$("#lsub").value.trim(),
     price:+$("#lprice").value,wa:$("#lwa").value.trim(),desc:$("#ldesc").value.trim(),rating:0,jobs:0,feat:false,example:false,available:true,code};
   mine.unshift(p);store.set("sc_listings",mine);
   $("#listOut").innerHTML=`🎉 <b>${esc(p.biz)}</b> is now listed above. Your private listing code is <b>${code}</b> — screenshot it. Customers can request quotes and reach your WhatsApp.`;
-  e.target.reset();$("#catSel").value="";$("#citySel").value="";$("#q").value="";render();
+  e.target.reset();$("#catSel").value="";$("#citySel").value="";$("#q").value="";render();renderActivity();
   document.querySelector("#services").scrollIntoView({behavior:"smooth"});toast("Your free listing is live in search");
 });
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();render();document.querySelector("#services").scrollIntoView({behavior:"smooth"})});
@@ -281,7 +304,7 @@ for(const id of["favChip","availChip"]) $("#"+id).onclick=e=>{const b=e.currentT
 addEventListener("scroll",()=>$("#hdr").classList.toggle("scrolled",scrollY>24),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add("in")),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
-render();
+render();renderActivity();
 </script>
 </body>
 </html>
