@@ -212,10 +212,11 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <dialog id="quoteDlg" aria-labelledby="qTitle"><form class="dlg" id="quoteForm" method="dialog">
 <button class="x" type="button" id="qClose" aria-label="Close">✕</button>
 <h3 id="qTitle">Request a quote</h3><p class="meta" id="qWho"></p>
-<div><label for="qName">Your name *</label><input id="qName" required maxlength="60"></div>
-<div><label for="qPhone">Your phone / WhatsApp *</label><input id="qPhone" required inputmode="tel" placeholder="0803 000 0000"></div>
+<div><label for="qName">Your name *</label><input id="qName" required maxlength="60" autocomplete="name"></div>
+<div><label for="qPhone">Your phone / WhatsApp *</label><input id="qPhone" required inputmode="tel" autocomplete="tel" placeholder="0803 000 0000"></div>
 <div><label for="qMsg">Describe the job *</label><textarea id="qMsg" required maxlength="500" placeholder="What do you need, where, and when?"></textarea></div>
 <button class="btn btn-wa" type="submit" style="justify-content:center">Send quote request</button>
+<p class="meta" id="qSaved" hidden>Your name and phone are remembered on this device only. <button class="linklike meta" id="qForget" type="button" style="text-decoration:underline">Forget them</button></p>
 <p class="meta" id="qOut" role="status"></p>
 </form></dialog>
 <dialog id="profDlg" aria-labelledby="pTitle"><div class="dlg prof">
@@ -348,15 +349,20 @@ function openQuote(id){
   quoteTarget=[...mine,...EXAMPLES].find(p=>p.id===id);if(!quoteTarget)return;
   $("#qWho").textContent=quoteTarget.biz+" · "+quoteTarget.sub+" · "+quoteTarget.city+" · from "+money(quoteTarget.price);
   $("#qOut").textContent=quoteTarget.example?"This is an example listing, so your request is saved on this device with a tracking code instead of being sent.":"";
+  const saved=store.get("sc_contact",null);
+  if(saved&&typeof saved==="object"){if(!$("#qName").value)$("#qName").value=String(saved.name||"").slice(0,60);if(!$("#qPhone").value)$("#qPhone").value=String(saved.phone||"").slice(0,20)}
+  $("#qSaved").hidden=!saved;
   $("#quoteDlg").showModal();
 }
 $("#qClose").onclick=()=>$("#quoteDlg").close();
+$("#qForget").onclick=()=>{try{localStorage.removeItem("sc_contact")}catch(e){}$("#qName").value="";$("#qPhone").value="";$("#qSaved").hidden=true;toast("Saved name and phone forgotten on this device")};
 $("#quoteForm").addEventListener("submit",e=>{
   e.preventDefault();const p=quoteTarget;if(!p)return;
   if(!ngPhone($("#qPhone").value)){$("#qOut").textContent="Please enter a valid Nigerian phone number, e.g. 0803 000 0000.";return}
   const code="SC-"+Math.random().toString(36).slice(2,8).toUpperCase();
   const req={code,provider:p.biz,name:$("#qName").value.trim(),phone:$("#qPhone").value.trim(),msg:$("#qMsg").value.trim(),at:new Date().toISOString(),status:"Requested"};
   const all=store.get("sc_requests",[]);all.push(req);store.set("sc_requests",all);
+  store.set("sc_contact",{name:req.name,phone:req.phone});$("#qSaved").hidden=false;
   if(p.wa){const num=p.wa.replace(/\D/g,"").replace(/^0/,"234");
     const text=encodeURIComponent(`Hello ${p.biz}, I found you on ServiceConnect. ${req.msg} — ${req.name} (quote code ${code})`);
     $("#qOut").innerHTML=`Saved with code <b>${code}</b>. <a href="https://wa.me/${num}?text=${text}" target="_blank" rel="noopener">Continue on WhatsApp →</a>`;
