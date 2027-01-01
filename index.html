@@ -209,7 +209,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <h3>ServiceConnect</h3>
 <p>Nigeria's service marketing and discovery marketplace. Example listings carry no phone numbers and no verified badges. Paid placements are always labelled Sponsored or Featured.</p>
 <p><a href="#services">Find a service</a> · <a href="#list">Become a provider</a> · <a href="#pricing">Pricing</a> · <a href="#activity">My activity</a></p>
-<p class="meta" style="color:#8fae9c">© 2026 ServiceConnect. Built in Nigeria.</p>
+<p class="meta" style="color:#8fae9c">© <span id="yr">2027</span> ServiceConnect. Built in Nigeria.</p>
 </div></footer>
 
 <dialog id="quoteDlg" aria-labelledby="qTitle"><form class="dlg" id="quoteForm" method="dialog">
@@ -218,6 +218,9 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <div><label for="qName">Your name *</label><input id="qName" required maxlength="60" autocomplete="name"></div>
 <div><label for="qPhone">Your phone / WhatsApp *</label><input id="qPhone" required inputmode="tel" autocomplete="tel" placeholder="0803 000 0000"></div>
 <div><label for="qMsg">Describe the job *</label><textarea id="qMsg" required maxlength="500" placeholder="What do you need, where, and when?"></textarea></div>
+<div style="display:grid;gap:.9rem;grid-template-columns:1fr 1fr">
+<div><label for="qBudget">Your budget (₦, optional)</label><input id="qBudget" type="number" min="0" step="100" placeholder="e.g. 20000"></div>
+<div><label for="qWhen">Preferred date (optional)</label><input id="qWhen" type="date"></div></div>
 <button class="btn btn-wa" type="submit" style="justify-content:center">Send quote request</button>
 <p class="meta" id="qSaved" hidden>Your name and phone are remembered on this device only. <button class="linklike meta" id="qForget" type="button" style="text-decoration:underline">Forget them</button></p>
 <p class="meta" id="qOut" role="status"></p>
@@ -281,7 +284,7 @@ function renderActivity(){
     if(s==="Requested")return `<button class="btn btn-line" data-qstatus="Agreed" data-qcode="${esc(r.code)}">Mark agreed</button><button class="btn btn-line" data-qstatus="Cancelled" data-qcode="${esc(r.code)}">Cancel request</button>`;
     if(s==="Agreed")return `<button class="btn btn-line" data-qstatus="Done" data-qcode="${esc(r.code)}">Mark done</button><button class="btn btn-line" data-qstatus="Cancelled" data-qcode="${esc(r.code)}">Cancel request</button>`;
     return `<button class="btn btn-line" data-qstatus="Requested" data-qcode="${esc(r.code)}">Reopen</button>`};
-  $("#myQuotes").innerHTML=reqs.slice().reverse().map(r=>`<article class="card"><div><span class="badge">${esc(r.status||"Requested")}</span></div><h3>${esc(r.provider)}</h3><p class="meta">Code <b>${esc(r.code)}</b> · ${new Date(r.at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})}</p><p>${esc(r.msg)}</p><div class="row">${qBtns(r)}<button class="btn btn-line" data-delquote="${esc(r.code)}">Remove</button></div></article>`).join("");
+  $("#myQuotes").innerHTML=reqs.slice().reverse().map(r=>`<article class="card"><div><span class="badge">${esc(r.status||"Requested")}</span></div><h3>${esc(r.provider)}</h3><p class="meta">Code <b>${esc(r.code)}</b> · ${new Date(r.at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})}</p><p>${esc(r.msg)}</p>${r.budget||r.when?`<p class="meta">${r.budget?"Budget around "+money(r.budget):""}${r.budget&&r.when?" · ":""}${r.when?"Preferred "+esc(new Date(r.when+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})):""}</p>`:""}<div class="row">${qBtns(r)}<button class="btn btn-line" data-delquote="${esc(r.code)}">Remove</button></div></article>`).join("");
   document.querySelectorAll("[data-qstatus]").forEach(b=>b.onclick=()=>{const all=store.get("sc_requests",[]);const r=all.find(x=>x.code===b.dataset.qcode);if(r){r.status=b.dataset.qstatus;r.statusAt=new Date().toISOString();store.set("sc_requests",all);renderActivity();toast("Quote "+r.code+" marked "+r.status.toLowerCase())}});
   document.querySelectorAll("[data-delquote]").forEach(b=>b.onclick=()=>{store.set("sc_requests",store.get("sc_requests",[]).filter(r=>r.code!==b.dataset.delquote));renderActivity();toast("Quote request removed from this device")});
   $("#noListings").hidden=mine.length>0;
@@ -298,10 +301,11 @@ function renderActivity(){
 }
 function render(){
   const raw=$("#q").value.trim().toLowerCase(),cat=$("#catSel").value,city=$("#citySel").value,sort=$("#sortSel").value,maxP=+$("#maxPrice").value||0;
-  const terms=raw?raw.split(/\s+/).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]):[];
+  // Every typed word must match (the word itself or a synonym) — same rule as production search.
+  const groups=raw?raw.split(/\s+/).map(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]):[];
   let list=[...mine,...EXAMPLES].filter(p=>
     (!cat||p.cat===cat)&&(!city||p.city===city)&&(!maxP||p.price<=maxP)&&
-    (!terms.length||terms.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+(p.area||"")+" "+p.desc).toLowerCase().includes(t)))&&
+    groups.every(g=>g.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+(p.area||"")+" "+p.desc).toLowerCase().includes(t)))&&
     (!$("#favChip").getAttribute("aria-pressed").includes("true")||favs.has(p.id))&&
     (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available));
   const rt=p=>p.example?0:(p.rating||0), jb=p=>p.example?0:(p.jobs||0);
@@ -366,11 +370,13 @@ $("#quoteForm").addEventListener("submit",e=>{
   e.preventDefault();const p=quoteTarget;if(!p)return;
   if(!ngPhone($("#qPhone").value)){$("#qOut").textContent="Please enter a valid Nigerian phone number, e.g. 0803 000 0000.";return}
   const code="SC-"+Math.random().toString(36).slice(2,8).toUpperCase();
-  const req={code,provider:p.biz,name:$("#qName").value.trim(),phone:$("#qPhone").value.trim(),msg:$("#qMsg").value.trim(),at:new Date().toISOString(),status:"Requested"};
+  const budget=+$("#qBudget").value||0,when=$("#qWhen").value||"";
+  const req={code,provider:p.biz,name:$("#qName").value.trim(),phone:$("#qPhone").value.trim(),msg:$("#qMsg").value.trim(),budget:budget>0?budget:null,when:when||null,at:new Date().toISOString(),status:"Requested"};
   const all=store.get("sc_requests",[]);all.push(req);store.set("sc_requests",all);
   store.set("sc_contact",{name:req.name,phone:req.phone});$("#qSaved").hidden=false;
   if(p.wa){const num=p.wa.replace(/\D/g,"").replace(/^0/,"234");
-    const text=encodeURIComponent(`Hello ${p.biz}, I found you on ServiceConnect. ${req.msg} — ${req.name} (quote code ${code})`);
+    const extra=[req.budget?`My budget is around ${money(req.budget)}.`:"",req.when?`Preferred date: ${new Date(req.when+"T00:00:00").toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}.`:""].filter(Boolean).join(" ");
+    const text=encodeURIComponent(`Hello ${p.biz}, I found you on ServiceConnect. ${req.msg}${extra?" "+extra:""} — ${req.name} (quote code ${code})`);
     $("#qOut").innerHTML=`Saved with code <b>${code}</b>. <a href="https://wa.me/${num}?text=${text}" target="_blank" rel="noopener">Continue on WhatsApp →</a>`;
   }else{$("#qOut").innerHTML=`Request saved on this device. Your tracking code is <b>${code}</b> — keep it safe.`}
   renderActivity();toast("Quote request saved · "+code);
@@ -464,6 +470,8 @@ $("#importFile").addEventListener("change",async e=>{
       if(reqs.some(r=>r.code===raw.code))continue;
       reqs.push({code:clean(raw.code,20),provider:clean(raw.provider||raw.biz,60),
         name:clean(raw.name,60),phone:clean(raw.phone,20),msg:clean(raw.msg,500),
+        budget:Number(raw.budget)>0?Math.min(100000000,Math.round(Number(raw.budget))):null,
+        when:/^\d{4}-\d{2}-\d{2}$/.test(raw.when||"")?raw.when:null,
         status:clean(raw.status,30)||"Requested",at:clean(raw.at,40)});
       addedQ++;
     }
@@ -511,6 +519,8 @@ $("#searchForm").addEventListener("submit",()=>{
   const list=[{q,cat,city,label},...store.get("sc_recent",[]).filter(r=>r.label!==label)].slice(0,6);
   store.set("sc_recent",list);renderRecent();
 });
+$("#yr").textContent=new Date().getFullYear();
+$("#qWhen").min=new Date().toISOString().slice(0,10);
 render();renderActivity();renderTray();renderRecent();
 </script>
 </body>

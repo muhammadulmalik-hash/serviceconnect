@@ -4,9 +4,11 @@ Public Phase 1 web version of ServiceConnect, Nigeria's service marketing and
 discovery marketplace. Single-file static site (`index.html`) deployed on
 GitHub Pages: https://muhammadulmalik-hash.github.io/serviceconnect/
 
-Features: search/filter by keyword, category, city and max price (one-tap
+Features: search/filter by keyword (every word must match, synonyms included),
+category, city and max price (one-tap
 clear filters, recent-search chips saved on-device); compare up
-to 3 providers side by side; 14 categories; favourites; quote requests with tracking codes (WhatsApp handoff for real
+to 3 providers side by side; 14 categories; favourites; quote requests with
+optional budget + preferred date and tracking codes (WhatsApp handoff for real
 providers) and on-device status tracking (Requested → Agreed → Done, or
 Cancelled/Reopened) in My activity, with a one-tap JSON backup download of
 your on-device data; free provider listing saved on-device (editable in My
