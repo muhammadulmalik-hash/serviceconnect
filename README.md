@@ -5,8 +5,9 @@ discovery marketplace. Single-file static site (`index.html`) deployed on
 GitHub Pages: https://muhammadulmalik-hash.github.io/serviceconnect/
 
 Features: search/filter by keyword (every word must match, synonyms included),
-category, city and max price (one-tap
-clear filters, recent-search chips saved on-device); compare up
+category, city and max price, plus a "Real providers only" toggle that hides
+the marked example listings (one-tap clear filters, recent-search chips
+saved on-device; shareable links carry ?real=1); compare up
 to 3 providers side by side; 14 categories; favourites; quote requests with
 optional budget + preferred date and tracking codes (WhatsApp handoff for real
 providers) and on-device status tracking (Requested → Agreed → Done, or

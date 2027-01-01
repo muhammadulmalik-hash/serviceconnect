@@ -137,6 +137,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <div class="filters" role="group" aria-label="Filters">
 <button class="chip" id="favChip" aria-pressed="false">♥ Favourites</button>
 <button class="chip" id="availChip" aria-pressed="false">Available now</button>
+<button class="chip" id="realChip" aria-pressed="false">Real providers only</button>
 <label style="margin:0">Sort <select id="sortSel"><option value="feat">Featured first</option><option value="price">Lowest price</option><option value="rating">Highest rated</option><option value="jobs">Most jobs</option></select></label>
 <label style="margin:0">Max price <select id="maxPrice"><option value="">Any price</option><option value="5000">Up to ₦5,000</option><option value="10000">Up to ₦10,000</option><option value="25000">Up to ₦25,000</option><option value="50000">Up to ₦50,000</option><option value="100000">Up to ₦100,000</option><option value="200000">Up to ₦200,000</option></select></label>
 <span class="meta" id="count"></span>
@@ -307,11 +308,12 @@ function render(){
     (!cat||p.cat===cat)&&(!city||p.city===city)&&(!maxP||p.price<=maxP)&&
     groups.every(g=>g.some(t=>(p.biz+" "+p.sub+" "+p.cat+" "+p.city+" "+(p.area||"")+" "+p.desc).toLowerCase().includes(t)))&&
     (!$("#favChip").getAttribute("aria-pressed").includes("true")||favs.has(p.id))&&
-    (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available));
+    (!$("#availChip").getAttribute("aria-pressed").includes("true")||p.available)&&
+    (!$("#realChip").getAttribute("aria-pressed").includes("true")||!p.example));
   const rt=p=>p.example?0:(p.rating||0), jb=p=>p.example?0:(p.jobs||0);
   list.sort((a,b)=>sort==="price"?a.price-b.price:sort==="rating"?rt(b)-rt(a):sort==="jobs"?jb(b)-jb(a):(b.feat-a.feat)||(rt(b)-rt(a)));
   $("#count").textContent=list.length+" provider"+(list.length===1?"":"s")+" found";
-  $("#clearFilters").hidden=!(raw||cat||city||maxP||$("#favChip").getAttribute("aria-pressed")==="true"||$("#availChip").getAttribute("aria-pressed")==="true");
+  $("#clearFilters").hidden=!(raw||cat||city||maxP||$("#favChip").getAttribute("aria-pressed")==="true"||$("#availChip").getAttribute("aria-pressed")==="true"||$("#realChip").getAttribute("aria-pressed")==="true");
   $("#empty").hidden=list.length>0;
   $("#cards").innerHTML=list.map(p=>`<article class="card">
     <div>${p.feat?'<span class="badge feat">Featured</span> ':''}${p.example?'<span class="badge ex">Example listing</span>':'<span class="badge">New provider</span>'}</div>
@@ -400,9 +402,9 @@ $("#listForm").addEventListener("submit",e=>{
 });
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();render();document.querySelector("#services").scrollIntoView({behavior:"smooth"})});
 ["q","catSel","citySel","sortSel","maxPrice"].forEach(id=>$("#"+id).addEventListener("input",render));
-for(const id of["favChip","availChip"]) $("#"+id).onclick=e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");render()};
+for(const id of["favChip","availChip","realChip"]) $("#"+id).onclick=e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");render()};
 function clearFilters(){$("#q").value="";$("#catSel").value="";$("#citySel").value="";$("#maxPrice").value="";$("#sortSel").value="feat";
-  for(const id of["favChip","availChip"])$("#"+id).setAttribute("aria-pressed","false");
+  for(const id of["favChip","availChip","realChip"])$("#"+id).setAttribute("aria-pressed","false");
   history.replaceState(null,"",location.pathname+"#services");render();toast("Filters cleared")}
 $("#clearFilters").onclick=clearFilters;$("#emptyClear").onclick=clearFilters;
 addEventListener("scroll",()=>$("#hdr").classList.toggle("scrolled",scrollY>24),{passive:true});
@@ -491,6 +493,7 @@ $("#importFile").addEventListener("change",async e=>{
   if(CATS.some(c=>c[0]===u.get("cat")))$("#catSel").value=u.get("cat");
   if(CITIES.includes(u.get("city")))$("#citySel").value=u.get("city");
   if(["5000","10000","25000","50000","100000","200000"].includes(u.get("max")))$("#maxPrice").value=u.get("max");
+  if(u.get("real")==="1")$("#realChip").setAttribute("aria-pressed","true");
 })();
 function syncUrl(){
   const u=new URLSearchParams();
@@ -498,6 +501,7 @@ function syncUrl(){
   if($("#catSel").value)u.set("cat",$("#catSel").value);
   if($("#citySel").value)u.set("city",$("#citySel").value);
   if($("#maxPrice").value)u.set("max",$("#maxPrice").value);
+  if($("#realChip").getAttribute("aria-pressed")==="true")u.set("real","1");
   history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:"")+"#services");
 }
 $("#searchForm").addEventListener("submit",syncUrl);
