@@ -14,7 +14,7 @@ providers) and on-device status tracking (Requested → Agreed → Done, or
 Cancelled/Reopened) in My activity, with a one-tap JSON backup download of
 your on-device data; free provider listing saved on-device (editable in My
 activity, listing code unchanged, with one-tap Share on WhatsApp / Copy details) including searchable "areas you cover"
-(e.g. Ikeja, Lekki) shown on cards, profiles and compare; pricing page (paid plans
+(e.g. Ikeja, Lekki) shown on cards, profiles and compare; job posts saved on-device with Share on WhatsApp / Copy, mark-done and backup included; pricing page (paid plans
 launch with Paystack — no payment is taken on this site yet).
 
 Honesty rules: example listings are marked, carry no phone numbers and no

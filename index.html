@@ -108,7 +108,7 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <a class="skip" href="#services">Skip to services</a>
 <header id="hdr"><div class="shell nav">
 <a class="logo" href="#top" aria-label="ServiceConnect home"><span class="mark"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="#f2a81d"/><circle cx="42" cy="42" r="9" fill="#fff7e8"/><path d="M30 30l6 6" stroke="#f2a81d" stroke-width="7" stroke-linecap="round"/></svg></span>Service<em>Connect</em></a>
-<nav aria-label="Main"><a href="#categories">Categories</a><a href="#services">Find a service</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#activity">My activity</a></nav>
+<nav aria-label="Main"><a href="#categories">Categories</a><a href="#services">Find a service</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#jobs">Post a job</a><a href="#activity">My activity</a></nav>
 <a class="btn btn-amber" href="#list" style="margin-left:auto">List your service — free</a>
 </div></header>
 
@@ -192,6 +192,24 @@ footer{background:#07271c;color:#b9cec1;padding:3.5rem 0 2rem}footer h3{color:#f
 <details><summary>What are example listings?</summary><p>While real providers join, we show clearly marked examples so you can see how search works. Examples have no phone numbers, no ratings and no verified badges — we never invent reviews or job counts.</p></details>
 <details><summary>How do I pay a provider?</summary><p>For now you pay the provider directly on the terms you agree together. Never pay anyone who asks you to bypass agreed terms, and keep your quote code for reference.</p></details>
 <details><summary>Which cities are covered?</summary><p>Lagos, Abuja (FCT), Ibadan, Kano, Port Harcourt and more — pick your city in search, or list your service and choose “Other” if yours is not listed yet.</p></details>
+</div></section>
+<section id="jobs" style="padding-top:1rem"><div class="shell">
+<div class="sec-head reveal"><p class="eyebrow">Post a job</p><h2>Describe the work, share it with providers</h2><p>Write what you need once, then share it on WhatsApp or copy it anywhere. Until accounts launch, your job posts live only in this browser — sharing is how providers see them today.</p></div>
+<form id="jobForm" class="card" style="max-width:44rem">
+<div><label for="jTitle">What do you need done?</label><input id="jTitle" maxlength="80" required placeholder="e.g. Fix a leaking kitchen sink"></div>
+<div style="display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))">
+<div><label for="jCat">Category</label><select id="jCat"></select></div>
+<div><label for="jCity">City</label><select id="jCity"></select></div>
+<div><label for="jBudget">Budget (₦, optional)</label><input id="jBudget" type="number" min="0" max="100000000" step="500" placeholder="e.g. 15000"></div>
+<div><label for="jWhen">When? (optional)</label><input id="jWhen" type="date"></div></div>
+<div><label for="jDesc">Details</label><textarea id="jDesc" maxlength="500" required placeholder="Where exactly, how urgent, anything a provider should know before quoting…"></textarea></div>
+<div><label for="jWa">Your WhatsApp (optional — only included when you share)</label><input id="jWa" inputmode="tel" placeholder="0803 000 0000"></div>
+<p class="meta">Only share your number with people you trust. Never pay in advance to someone you have not verified.</p>
+<button class="btn btn-amber" type="submit">Save my job post</button>
+<p class="meta" id="jobOut" role="status"></p></form>
+<h3 style="margin:2rem 0 .8rem">My job posts</h3>
+<div class="grid cards" id="myJobs"></div>
+<p class="empty" id="noJobs">No job posts yet. Describe your first job above.</p>
 </div></section>
 <section id="activity" style="padding-top:1rem"><div class="shell">
 <div class="sec-head reveal"><p class="eyebrow">My activity</p><h2>Your quotes &amp; listings on this device</h2><p>Until accounts launch, your quote requests and listings live only in this browser. Nothing here is sent to a server.</p></div>
@@ -435,7 +453,7 @@ $("#pReport").onclick=()=>{
   $("#pOut").textContent="Thanks — your report is saved on this device. Reporting to our team launches with accounts; until then, do not pay anyone you do not trust.";
 };
 $("#exportData").onclick=()=>{
-  const data={exportedAt:new Date().toISOString(),note:"ServiceConnect backup from this browser. Listings and quote requests live on this device until accounts launch.",listings:mine,quoteRequests:store.get("sc_requests",[]),favourites:[...favs]};
+  const data={exportedAt:new Date().toISOString(),note:"ServiceConnect backup from this browser. Listings and quote requests live on this device until accounts launch.",listings:mine,jobPosts:store.get("sc_jobs",[]),quoteRequests:store.get("sc_requests",[]),favourites:[...favs]};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
   a.download="serviceconnect-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
@@ -525,6 +543,35 @@ $("#searchForm").addEventListener("submit",()=>{
 });
 $("#yr").textContent=new Date().getFullYear();
 $("#qWhen").min=new Date().toISOString().slice(0,10);
+
+// Job posts: saved on this device until accounts launch; sharing reaches providers.
+let jobs=store.get("sc_jobs",[]).filter(j=>j&&j.id&&j.title);
+$("#jCat").innerHTML=CATS.map(c=>`<option>${esc(c[0])}</option>`).join("");
+$("#jCity").innerHTML=CITIES.map(c=>`<option>${esc(c)}</option>`).join("");
+$("#jWhen").min=new Date().toISOString().slice(0,10);
+const jobText=j=>`Job needed: ${j.title} (${j.cat}, ${j.city})${j.budget?`. Budget around ${money(j.budget)}`:""}${j.when?`. Preferred ${new Date(j.when+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})}`:""}. ${j.desc}${j.wa?` WhatsApp me: https://wa.me/${j.wa}`:""} — posted via ServiceConnect: ${location.origin}${location.pathname}#jobs`;
+function renderJobs(){
+  $("#noJobs").hidden=jobs.length>0;
+  $("#myJobs").innerHTML=jobs.slice().reverse().map(j=>`<article class="card"><div><span class="badge">${j.done?"Done":"Open"}</span> <span class="badge ex">${esc(j.cat)}</span></div><h3>${esc(j.title)}</h3><p class="meta">${esc(j.city)}${j.budget?" · Budget around "+money(j.budget):""}${j.when?" · "+esc(new Date(j.when+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})):""}</p><p>${esc(j.desc)}</p><div class="row"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(jobText(j))}">Share on WhatsApp</a><button class="btn btn-line" data-copyjob="${esc(j.id)}">Copy</button></div><div class="row"><button class="btn btn-line" data-donejob="${esc(j.id)}">${j.done?"Reopen":"Mark done"}</button><button class="btn btn-line" data-deljob="${esc(j.id)}">Remove</button></div></article>`).join("");
+  document.querySelectorAll("[data-copyjob]").forEach(b=>b.onclick=async()=>{const j=jobs.find(x=>x.id===b.dataset.copyjob);if(!j)return;try{await navigator.clipboard.writeText(jobText(j));toast("Job post copied — paste it anywhere")}catch(e){toast("Copy failed on this browser")}});
+  document.querySelectorAll("[data-donejob]").forEach(b=>b.onclick=()=>{const j=jobs.find(x=>x.id===b.dataset.donejob);if(j){j.done=!j.done;store.set("sc_jobs",jobs);renderJobs()}});
+  document.querySelectorAll("[data-deljob]").forEach(b=>b.onclick=()=>{jobs=jobs.filter(x=>x.id!==b.dataset.deljob);store.set("sc_jobs",jobs);renderJobs();toast("Job post removed")});
+}
+$("#jobForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const title=$("#jTitle").value.trim().slice(0,80),desc=$("#jDesc").value.trim().slice(0,500);
+  if(!title||!desc){$("#jobOut").textContent="Please add a title and a few details.";return}
+  const waRaw=$("#jWa").value.trim(),wa=waRaw?ngPhone(waRaw):"";
+  if(waRaw&&!wa){$("#jobOut").textContent="That WhatsApp number does not look valid — check it or leave it blank.";return}
+  jobs.push({id:"job"+Date.now(),title,desc,cat:$("#jCat").value,city:$("#jCity").value,
+    budget:Math.max(0,Math.min(100000000,Math.round(Number($("#jBudget").value)||0))),
+    when:$("#jWhen").value||"",wa:wa||"",done:false,at:new Date().toISOString()});
+  store.set("sc_jobs",jobs);renderJobs();e.target.reset();
+  $("#jCat").selectedIndex=0;$("#jCity").selectedIndex=0;
+  $("#jobOut").textContent="Saved on this device. Tap “Share on WhatsApp” on your post below to reach providers.";
+  toast("Job post saved");
+});
+renderJobs();
 render();renderActivity();renderTray();renderRecent();
 </script>
 </body>
